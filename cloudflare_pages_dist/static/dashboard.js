@@ -1000,6 +1000,7 @@
   function switchTab(tabId) {
     document.querySelectorAll(".ws-tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tabId));
     document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabId}`));
+    if (tabId === "status") loadVersionStatusPanel();
   }
 
   // ---------- INIT ----------
@@ -1137,6 +1138,8 @@
     });
     $("replayLoadBtn").addEventListener("click", loadReplayMoment);
     $("refreshHealthBtn").addEventListener("click", refreshHealthAndClock);
+    const vsRefreshBtn = $("vsRefreshBtn");
+    if (vsRefreshBtn) vsRefreshBtn.addEventListener("click", loadVersionStatusPanel);
 
     // Boot
     initPanelManager();
@@ -1420,6 +1423,145 @@
         localStorage.removeItem(LAYOUT_KEY);
         window.location.reload();
       });
+    }
+  }
+
+  function relativeAgo(iso) {
+    if (!iso) return "--";
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (diffSec < 60) return `${diffSec}s ago`;
+    const m = Math.floor(diffSec / 60);
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h / 24)}d ago`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function loadVersionStatusPanel() {
+    const syncChip = $("vsSyncChip");
+    const liveVerEl = $("vsLiveVer");
+    const liveMetaEl = $("vsLiveMeta");
+    const ghShaEl = $("vsGhSha");
+    const ghAgeEl = $("vsGhAge");
+    const stateEl = $("vsDeployState");
+    const hintEl = $("vsDeployHint");
+    const noteEl = $("vsReleaseNote");
+    const commitsBody = $("vsCommitsBody");
+    const commitCountEl = $("vsCommitCount");
+    const historyBody = $("vsHistoryBody");
+    const historyCountEl = $("vsHistoryCount");
+    if (!syncChip || !commitsBody || !historyBody) return;
+
+    let liveVer = null;
+    try {
+      const vRes = await fetch("./VERSION.json", { cache: "no-store" });
+      if (vRes.ok) {
+        const info = await vRes.json();
+        liveVer = info.version || null;
+        if (liveVer) {
+          liveVerEl.textContent = `v${liveVer}`;
+          liveMetaEl.textContent = info.updated_at ? relativeAgo(info.updated_at) : "Loaded";
+          noteEl.textContent = `Live note: ${info.note || "No summary provided."}`;
+          const badge = $("appVersionBadge");
+          if (badge) badge.textContent = `v${liveVer}`;
+        }
+        const hist = Array.isArray(info.history) ? info.history.slice().reverse() : [];
+        historyCountEl.textContent = `${hist.length} releases`;
+        historyBody.innerHTML = hist.length
+          ? hist
+              .map(
+                (h) => `
+              <tr>
+                <td class="mono" style="color:var(--accent-bright);font-weight:600;">v${escapeHtml(h.version)}</td>
+                <td class="mono">${escapeHtml(h.date || "--")}</td>
+                <td style="text-align:left;white-space:normal;min-width:180px;">${escapeHtml(h.note || "")}</td>
+              </tr>`
+              )
+              .join("")
+          : `<tr><td colspan="3" class="empty">No release history yet.</td></tr>`;
+      }
+    } catch {
+      liveVerEl.textContent = "Unavailable";
+      noteEl.textContent = "Could not load VERSION.json.";
+    }
+
+    try {
+      const gRes = await fetch(
+        "https://api.github.com/repos/SabbirXavier/ACK-ka-bhosda-UDHAS/commits?sha=main&per_page=10",
+        { cache: "no-store" }
+      );
+      if (!gRes.ok) throw new Error(`HTTP ${gRes.status}`);
+      const commits = await gRes.json();
+      if (Array.isArray(commits) && commits.length) {
+        commitCountEl.textContent = `${commits.length} recent`;
+        const latest = commits[0];
+        const latestSha = (latest.sha || "").slice(0, 7);
+        const latestMsg = (latest.commit?.message || "").split("\n")[0];
+        const latestDt = latest.commit?.author?.date;
+
+        ghShaEl.textContent = latestSha;
+        ghAgeEl.textContent = latestDt ? relativeAgo(latestDt) : "--";
+
+        const synced = Boolean(liveVer && latestMsg.includes(`v${liveVer}`));
+        if (synced) {
+          syncChip.textContent = "Synced & live";
+          syncChip.className = "state-chip good";
+          stateEl.textContent = "Live";
+          stateEl.className = "mono good";
+          hintEl.textContent = "Latest GitHub commit matches live site";
+        } else if (liveVer) {
+          syncChip.textContent = "Deploying / pending";
+          syncChip.className = "state-chip warn";
+          stateEl.textContent = "Pending";
+          stateEl.className = "mono warn";
+          hintEl.textContent = "Cloudflare is deploying (~1-2 min) or check fail logs";
+        } else {
+          syncChip.textContent = "GitHub active";
+          syncChip.className = "state-chip neutral";
+          stateEl.textContent = "Unknown";
+        }
+
+        commitsBody.innerHTML = commits
+          .map((c, idx) => {
+            const sha = (c.sha || "").slice(0, 7);
+            const msg = (c.commit?.message || "").split("\n")[0];
+            const author = c.commit?.author?.name || c.author?.login || "--";
+            const dt = c.commit?.author?.date;
+            const ist = dt
+              ? `${new Date(dt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false, hour: "2-digit", minute: "2-digit" })} · ${relativeAgo(dt)}`
+              : "--";
+            let statusChip = `<span class="state-chip neutral">Previous</span>`;
+            if (liveVer && msg.includes(`v${liveVer}`)) {
+              statusChip = `<span class="state-chip good">Live</span>`;
+            } else if (idx === 0 && !synced) {
+              statusChip = `<span class="state-chip warn">Pending</span>`;
+            }
+            return `
+            <tr>
+              <td class="mono"><a href="${escapeHtml(c.html_url || "#")}" target="_blank" rel="noopener" style="color:var(--accent-bright);text-decoration:none;">${sha}</a></td>
+              <td style="text-align:left;white-space:normal;min-width:200px;">${escapeHtml(msg)}</td>
+              <td>${escapeHtml(author)}</td>
+              <td class="mono">${ist}</td>
+              <td style="text-align:center;">${statusChip}</td>
+            </tr>`;
+          })
+          .join("");
+      }
+    } catch {
+      ghShaEl.textContent = "Offline";
+      ghAgeEl.textContent = "GitHub API unavailable";
+      syncChip.textContent = liveVer ? `Live v${liveVer}` : "Check GitHub";
+      syncChip.className = "state-chip neutral";
+      stateEl.textContent = liveVer ? "Live" : "Unknown";
+      commitsBody.innerHTML = `<tr><td colspan="5" class="empty">Could not fetch GitHub commits right now (rate-limited or offline).</td></tr>`;
     }
   }
 

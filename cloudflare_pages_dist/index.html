@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./static/dashboard.css?v=4.3.0" />
+  <link rel="stylesheet" href="./static/dashboard.css?v=4.4.0" />
   <script type="text/javascript" src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 </head>
@@ -47,6 +47,14 @@
             <path d="M12 8v4l3 2" />
           </svg>
           <span>Replay</span>
+        </button>
+
+        <button type="button" class="ws-tab rail-btn" data-tab="status" title="Version & deployment status">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+          </svg>
+          <span>Status</span>
         </button>
       </nav>
 
@@ -490,6 +498,80 @@
             </section>
           </div>
         </section>
+        <!-- TAB 5: VERSION & DEPLOYMENT STATUS -->
+        <section class="tab-pane" id="tab-status">
+          <section class="surface">
+            <div class="surface-head wrap">
+              <div>
+                <h2>Version &amp; deployment status</h2>
+                <p>Live site build version compared against GitHub commits (no secrets required)</p>
+              </div>
+              <div class="toolbar">
+                <span class="state-chip neutral" id="vsSyncChip">Checking...</span>
+                <button type="button" class="line-btn" id="vsRefreshBtn">Refresh</button>
+                <a class="line-btn" href="https://github.com/SabbirXavier/ACK-ka-bhosda-UDHAS/commits/main" target="_blank" rel="noopener" style="text-decoration:none;">GitHub commits ↗</a>
+                <a class="line-btn" href="./guide.html" style="text-decoration:none;">Setup guide</a>
+              </div>
+            </div>
+
+            <div class="outcome-strip">
+              <div>
+                <span>Live site version</span>
+                <strong class="mono" id="vsLiveVer">--</strong>
+                <small class="muted-note" id="vsLiveMeta">--</small>
+              </div>
+              <div>
+                <span>Latest GitHub commit</span>
+                <strong class="mono" id="vsGhSha">--</strong>
+                <small class="muted-note" id="vsGhAge">--</small>
+              </div>
+              <div>
+                <span>Deploy state</span>
+                <strong class="mono" id="vsDeployState">Checking...</strong>
+                <small class="muted-note" id="vsDeployHint">Compares live VERSION.json vs main</small>
+              </div>
+            </div>
+
+            <p class="muted-note" id="vsReleaseNote">Loading latest release note...</p>
+          </section>
+
+          <div class="two-col mt-space">
+            <section class="surface">
+              <div class="surface-head">
+                <h2>Recent GitHub commits (main)</h2>
+                <span class="mono muted-note" id="vsCommitCount">--</span>
+              </div>
+              <div class="table-scroll">
+                <table class="ledger-table compact">
+                  <thead>
+                    <tr><th>Commit</th><th>Message</th><th>Author</th><th>Time (IST)</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="vsCommitsBody">
+                    <tr><td colspan="5" class="empty">Loading recent GitHub commits...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="muted-note mt-sm">For private Cloudflare build-fail logs, check Cloudflare Dashboard via your Oxiredox invite.</p>
+            </section>
+
+            <section class="surface">
+              <div class="surface-head">
+                <h2>Release history (VERSION.json)</h2>
+                <span class="mono muted-note" id="vsHistoryCount">--</span>
+              </div>
+              <div class="table-scroll">
+                <table class="ledger-table compact">
+                  <thead>
+                    <tr><th>Version</th><th>Date</th><th>Summary</th></tr>
+                  </thead>
+                  <tbody id="vsHistoryBody">
+                    <tr><td colspan="3" class="empty">Loading version history...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
       </main>
 
       <footer class="desk-foot">
@@ -502,6 +584,6 @@
     </div>
   </div>
 
-  <script src="./static/dashboard.js?v=4.3.0"></script>
+  <script src="./static/dashboard.js?v=4.4.0"></script>
 </body>
 </html>
