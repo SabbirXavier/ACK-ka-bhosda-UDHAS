@@ -1,4 +1,4 @@
-﻿/* MARKET BRAIN PRO — Indian Index Options Master Terminal */
+/* MARKET BRAIN PRO — Indian Index Options Master Terminal */
 (() => {
   "use strict";
 
@@ -1199,4 +1199,3 @@
 
   document.addEventListener("DOMContentLoaded", init);
 })();
-

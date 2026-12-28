@@ -1,7 +1,7 @@
 {
-  "version": "4.2.0",
-  "updated_at": "2026-12-28T22:05:00+05:30",
-  "note": "Added continuous version tracking, live footer badge, and mobile handoff guide link.",
+  "version": "4.2.1",
+  "updated_at": "2026-12-28T22:15:55+05:30",
+  "note": "Fix _headers UTF-8 BOM so Cloudflare Workers deploy succeeds",
   "history": [
     {
       "version": "4.0.0",
@@ -17,6 +17,11 @@
       "version": "4.2.0",
       "date": "2026-12-28",
       "note": "Added continuous version tracking (VERSION.json), bumper script, live version badge, and mobile handoff guide link."
+    },
+    {
+      "version": "4.2.1",
+      "date": "2026-12-28",
+      "note": "Fix _headers UTF-8 BOM so Cloudflare Workers deploy succeeds"
     }
   ]
 }
