@@ -1,7 +1,7 @@
 {
-  "version": "4.2.3",
-  "updated_at": "2026-12-28T22:19:42+05:30",
-  "note": "Add live workers.dev URL and Kotak API invite note to guide.html",
+  "version": "4.2.4",
+  "updated_at": "2026-12-28T22:20:40+05:30",
+  "note": "Redesign guide.html in lightweight modern light theme with subtle animations",
   "history": [
     {
       "version": "4.0.0",
@@ -32,6 +32,11 @@
       "version": "4.2.3",
       "date": "2026-12-28",
       "note": "Add live workers.dev URL and Kotak API invite note to guide.html"
+    },
+    {
+      "version": "4.2.4",
+      "date": "2026-12-28",
+      "note": "Redesign guide.html in lightweight modern light theme with subtle animations"
     }
   ]
 }
