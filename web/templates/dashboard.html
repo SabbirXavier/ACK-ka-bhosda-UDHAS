@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/dashboard.css?v=4.2.5" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=4.2.6" />
   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 </head>
 <body>
@@ -150,6 +150,7 @@
                 </div>
                 <div class="bar-right-compact">
                   <span class="mono muted-note" id="activeSymbolEcho">NSE:NIFTY</span>
+                  <a id="openTvExternalBtn" class="line-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3ANIFTY" target="_blank" rel="noopener" style="text-decoration:none;padding:2px 7px;font-size:11px;">Open TV ↗</a>
                   <div class="tf-strip" id="chartTfPills" aria-label="Timeframe">
                     <button type="button" class="tf-btn" data-tf="1">1m</button>
                     <button type="button" class="tf-btn" data-tf="3">3m</button>
@@ -487,6 +488,6 @@
     </div>
   </div>
 
-  <script src="/static/dashboard.js?v=4.2.5"></script>
+  <script src="/static/dashboard.js?v=4.2.6"></script>
 </body>
 </html>

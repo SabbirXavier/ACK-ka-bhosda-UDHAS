@@ -8,12 +8,12 @@
       tv_symbol: "NSE:NIFTY", tv_vix_symbol: "NSE:INDIAVIX",
       spot_base: 24250, strike_step: 50, lot_size: 65, expiry_day: "Tuesday", freeze_qty: 1800,
       heavyweights: [
-        { symbol: "HDFCBANK", tv: "NSE:HDFCBANK", weight: 11.8 },
-        { symbol: "RELIANCE", tv: "NSE:RELIANCE", weight: 8.9 },
-        { symbol: "ICICIBANK", tv: "NSE:ICICIBANK", weight: 8.2 },
-        { symbol: "INFY", tv: "NSE:INFY", weight: 5.9 },
-        { symbol: "ITC", tv: "NSE:ITC", weight: 4.2 },
-        { symbol: "TCS", tv: "NSE:TCS", weight: 4.0 },
+        { symbol: "HDFCBANK", tv: "BSE:HDFCBANK", weight: 11.8 },
+        { symbol: "RELIANCE", tv: "BSE:RELIANCE", weight: 8.9 },
+        { symbol: "ICICIBANK", tv: "BSE:ICICIBANK", weight: 8.2 },
+        { symbol: "INFY", tv: "BSE:INFY", weight: 5.9 },
+        { symbol: "ITC", tv: "BSE:ITC", weight: 4.2 },
+        { symbol: "TCS", tv: "BSE:TCS", weight: 4.0 },
       ],
     },
     {
@@ -21,10 +21,10 @@
       tv_symbol: "NSE:BANKNIFTY", tv_vix_symbol: "NSE:INDIAVIX",
       spot_base: 51800, strike_step: 100, lot_size: 30, expiry_day: "Wednesday", freeze_qty: 900,
       heavyweights: [
-        { symbol: "HDFCBANK", tv: "NSE:HDFCBANK", weight: 28.4 },
-        { symbol: "ICICIBANK", tv: "NSE:ICICIBANK", weight: 23.1 },
-        { symbol: "SBIN", tv: "NSE:SBIN", weight: 10.6 },
-        { symbol: "KOTAKBANK", tv: "NSE:KOTAKBANK", weight: 9.8 },
+        { symbol: "HDFCBANK", tv: "BSE:HDFCBANK", weight: 28.4 },
+        { symbol: "ICICIBANK", tv: "BSE:ICICIBANK", weight: 23.1 },
+        { symbol: "SBIN", tv: "BSE:SBIN", weight: 10.6 },
+        { symbol: "KOTAKBANK", tv: "BSE:KOTAKBANK", weight: 9.8 },
       ],
     },
     {
@@ -32,10 +32,10 @@
       tv_symbol: "NSE:CNXFINANCE", tv_vix_symbol: "NSE:INDIAVIX",
       spot_base: 23900, strike_step: 50, lot_size: 60, expiry_day: "Tuesday", freeze_qty: 1800,
       heavyweights: [
-        { symbol: "HDFCBANK", tv: "NSE:HDFCBANK", weight: 31.2 },
-        { symbol: "ICICIBANK", tv: "NSE:ICICIBANK", weight: 20.5 },
-        { symbol: "BAJFINANCE", tv: "NSE:BAJFINANCE", weight: 9.1 },
-        { symbol: "SBIN", tv: "NSE:SBIN", weight: 7.8 },
+        { symbol: "HDFCBANK", tv: "BSE:HDFCBANK", weight: 31.2 },
+        { symbol: "ICICIBANK", tv: "BSE:ICICIBANK", weight: 20.5 },
+        { symbol: "BAJFINANCE", tv: "BSE:BAJFINANCE", weight: 9.1 },
+        { symbol: "SBIN", tv: "BSE:SBIN", weight: 7.8 },
       ],
     },
     {
@@ -171,6 +171,10 @@
     state.chartSymbol = symbol;
     state.chartInterval = interval;
     $("activeSymbolEcho").textContent = `TV: ${symbol}`;
+    const extBtn = $("openTvExternalBtn");
+    if (extBtn) {
+      extBtn.href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
+    }
 
     if (typeof window.TradingView === "undefined" || !window.TradingView.widget) {
       container.innerHTML =

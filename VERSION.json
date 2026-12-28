@@ -1,7 +1,7 @@
 {
-  "version": "4.2.5",
-  "updated_at": "2026-12-28T22:21:18+05:30",
-  "note": "Add Open in new tab buttons next to Copy buttons for all links in guide.html",
+  "version": "4.2.6",
+  "updated_at": "2026-12-28T22:22:03+05:30",
+  "note": "Switch stock embeds to BSE symbols and add Open TV external button",
   "history": [
     {
       "version": "4.0.0",
@@ -42,6 +42,11 @@
       "version": "4.2.5",
       "date": "2026-12-28",
       "note": "Add Open in new tab buttons next to Copy buttons for all links in guide.html"
+    },
+    {
+      "version": "4.2.6",
+      "date": "2026-12-28",
+      "note": "Switch stock embeds to BSE symbols and add Open TV external button"
     }
   ]
 }
