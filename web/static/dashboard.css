@@ -1078,4 +1078,213 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   align-items: center;
 }
 
+/* =========================================================
+   MULTI-DISPLAY RESPONSIVE SYSTEM
+   (Phone · Small Phone · Tablet · Desktop · Ultrawide / TV)
+   ========================================================= */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+.desk-main,
+.viewport,
+.surface,
+.panel-body,
+.table-scroll {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 1. Large Desktop / 2K / Ultrawide / Smart TV (1800px+) */
+@media (min-width: 1800px) {
+  html, body { font-size: 14.5px; }
+  .desk-shell { grid-template-columns: 68px minmax(0, 1fr); }
+  .rail-btn { width: 52px; height: 52px; font-size: 10.5px; }
+  .instrument-bar { min-height: 56px; padding: 0 24px; }
+  .idx-btn { height: 56px; font-size: 13.5px; padding: 0 14px; }
+  .tick { padding: 14px 18px; }
+  .tick-value { font-size: 20px; }
+  .tick.primary .tick-value { font-size: 24px; }
+  .viewport { padding: 18px 24px 32px; }
+  .desk-split { grid-template-columns: minmax(0, 2.2fr) minmax(420px, 1fr); gap: 16px; }
+  .chart-surface .panel-body.is-resizable { min-height: 680px; }
+  .tv-frame { min-height: 680px; }
+  .ledger-table { font-size: 13px; }
+  .ledger-table th, .ledger-table td { padding: 9px 12px; }
+}
+
+@media (min-width: 2400px) {
+  html, body { font-size: 16px; }
+  .chart-surface .panel-body.is-resizable { min-height: 820px; }
+  .tv-frame { min-height: 820px; }
+  .viewport { padding: 24px 36px 40px; }
+}
+
+/* 2. Tablet Landscape & Small Laptops (1025px – 1320px) */
+@media (max-width: 1320px) and (min-width: 1025px) {
+  .desk-split { grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); }
+  .tick-value { font-size: 14.5px; }
+  .tick.primary .tick-value { font-size: 16px; }
+}
+
+/* 3. Tablet Portrait (681px – 1024px) */
+@media (max-width: 1024px) and (min-width: 681px) {
+  .instrument-bar { padding: 8px 14px; gap: 8px; }
+  .bar-left, .bar-right { width: 100%; justify-content: space-between; }
+  .idx-btn { height: 36px; padding: 0 9px; }
+  .ticker-ribbon { grid-template-columns: repeat(4, 1fr); }
+  .tick { border-bottom: 1px solid var(--line); padding: 9px 12px; }
+  .chart-surface .panel-body.is-resizable { height: 440px !important; }
+  .tv-frame { min-height: 360px; }
+  .ticket-fields { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* 4. Mobile Phones (≤ 680px) */
+@media (max-width: 680px) {
+  .desk-shell {
+    grid-template-columns: 1fr;
+    padding-bottom: 62px; /* room for sticky bottom mobile nav */
+  }
+
+  /* Sticky bottom app navigation bar on phones */
+  .rail {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    height: 58px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 0 6px;
+    border-right: none;
+    border-bottom: none;
+    border-top: 1px solid var(--line-strong);
+    background: rgba(9, 9, 8, 0.96);
+    backdrop-filter: blur(8px);
+  }
+  .rail-mark, .rail-foot { display: none; }
+  .rail-nav {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-around;
+    gap: 2px;
+  }
+  .rail-btn {
+    flex: 1;
+    width: auto;
+    height: 48px;
+    font-size: 10px;
+  }
+  .rail-btn.active::before {
+    left: 16px;
+    right: 16px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  /* Compact scrollable top instrument bar */
+  .instrument-bar {
+    padding: 8px 10px;
+    gap: 8px;
+    min-height: 0;
+  }
+  .bar-left, .bar-right {
+    width: 100%;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .bar-divider { display: none; }
+  .index-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+    gap: 4px;
+  }
+  .idx-btn {
+    height: 34px;
+    padding: 0 9px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .idx-btn.active::after { left: 4px; right: 4px; }
+
+  .notice-strip {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .ticker-ribbon {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .tick {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tick:nth-child(2n) { border-right: none; }
+  .tick-value { font-size: 14px; }
+  .tick.primary .tick-value { font-size: 16px; }
+
+  .viewport { padding: 10px 10px 18px; }
+  .surface { padding: 11px; }
+  .surface-head { flex-wrap: wrap; gap: 8px; }
+
+  .chart-surface .panel-body.is-resizable {
+    height: 340px !important;
+    min-height: 280px;
+    resize: none;
+  }
+  .tv-frame { min-height: 280px; }
+  .tf-strip { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+
+  .tf-ledger { grid-template-columns: 1fr; }
+  .tf-item { border-right: none; border-bottom: 1px solid var(--line); }
+  .tf-item:last-child { border-bottom: none; }
+
+  .hw-list { grid-template-columns: 1fr; }
+  .ticket-fields { grid-template-columns: repeat(2, 1fr); }
+  .outcome-strip { grid-template-columns: repeat(2, 1fr); }
+  .greeks-ledger { grid-template-columns: repeat(2, 1fr); }
+  .toolbar { width: 100%; }
+  .field-inline input, .field-box { width: 100%; min-width: 68px; }
+  .panel-body.is-resizable { resize: none; }
+
+  /* Hide desktop drag grip hint width on tiny screens but keep collapse/max easy to tap */
+  .panel-icon-btn, .panel-drag-handle { width: 28px; height: 28px; }
+
+  .surface.panel-managed.is-maximized {
+    inset: 6px !important;
+    bottom: 64px !important;
+  }
+  .surface.panel-managed.is-maximized .tv-frame {
+    height: calc(100vh - 150px) !important;
+  }
+
+  .desk-foot {
+    padding: 10px 12px;
+    font-size: 10.5px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* 5. Extra-Small Phones (≤ 400px) */
+@media (max-width: 400px) {
+  .ticker-ribbon { grid-template-columns: 1fr; }
+  .tick { border-right: none; }
+  .ticket-fields, .outcome-strip { grid-template-columns: 1fr; }
+}
+
+
 
