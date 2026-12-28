@@ -1,7 +1,7 @@
 {
-  "version": "4.2.6",
-  "updated_at": "2026-12-28T22:22:03+05:30",
-  "note": "Switch stock embeds to BSE symbols and add Open TV external button",
+  "version": "4.2.7",
+  "updated_at": "2026-12-28T22:22:30+05:30",
+  "note": "Add TradingView NSE embed note to guide.html",
   "history": [
     {
       "version": "4.0.0",
@@ -47,6 +47,11 @@
       "version": "4.2.6",
       "date": "2026-12-28",
       "note": "Switch stock embeds to BSE symbols and add Open TV external button"
+    },
+    {
+      "version": "4.2.7",
+      "date": "2026-12-28",
+      "note": "Add TradingView NSE embed note to guide.html"
     }
   ]
 }
