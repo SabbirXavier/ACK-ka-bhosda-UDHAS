@@ -482,6 +482,30 @@
       </div>
     </section>
 
+    <!-- LIVE DEPLOYMENT TRACKER (NO API KEY NEEDED) -->
+    <section class="card anim d3" id="deployTrackerCard">
+      <div class="card-head">
+        <h2>Live Deployment Status</h2>
+        <span class="chip" id="deploySyncChip">Checking...</span>
+      </div>
+      <div class="kv" style="margin-top:4px;">
+        <div class="kv-row">
+          <span class="kv-k">Live on Website</span>
+          <span class="kv-v" id="trkLiveVer">--</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Latest GitHub Push</span>
+          <span class="kv-v" id="trkGhCommit">--</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Pushed</span>
+          <span class="kv-v" id="trkGhAge">--</span>
+        </div>
+      </div>
+      <div id="trkHistory" style="margin-top:10px;display:grid;gap:6px;"></div>
+      <p style="margin-top:8px;font-size:12px;color:var(--dim);">Reads public <code>VERSION.json</code> + public GitHub commits (no secrets). For private Cloudflare fail logs, open the Cloudflare dashboard via your Oxiredox invite.</p>
+    </section>
+
     <!-- LINKS & DETAILS -->
     <section class="card anim d3">
       <div class="card-head">
@@ -684,6 +708,79 @@ Rules:
           copyById(pre.id, btn);
         });
       });
+
+      function timeAgo(iso) {
+        const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+        if (diffSec < 60) return `${diffSec}s ago`;
+        const m = Math.floor(diffSec / 60);
+        if (m < 60) return `${m}m ago`;
+        const h = Math.floor(m / 60);
+        if (h < 24) return `${h}h ago`;
+        return `${Math.floor(h / 24)}d ago`;
+      }
+
+      async function loadDeployTracker() {
+        const chip = document.getElementById("deploySyncChip");
+        const liveEl = document.getElementById("trkLiveVer");
+        const ghEl = document.getElementById("trkGhCommit");
+        const ageEl = document.getElementById("trkGhAge");
+        const histEl = document.getElementById("trkHistory");
+
+        let liveVer = null;
+        try {
+          const vRes = await fetch("./VERSION.json", { cache: "no-store" });
+          if (vRes.ok) {
+            const vData = await vRes.json();
+            liveVer = vData.version;
+            liveEl.textContent = `v${vData.version}` + (vData.updated_at ? ` · ${timeAgo(vData.updated_at)}` : "");
+          }
+        } catch {
+          liveEl.textContent = "Unavailable";
+        }
+
+        try {
+          const gRes = await fetch("https://api.github.com/repos/SabbirXavier/ACK-ka-bhosda-UDHAS/commits?sha=main&per_page=5", {
+            cache: "no-store",
+          });
+          if (!gRes.ok) throw new Error("gh");
+          const commits = await gRes.json();
+          if (Array.isArray(commits) && commits.length) {
+            const latest = commits[0];
+            const msg = (latest.commit.message || "").split("\n")[0];
+            const sha = (latest.sha || "").slice(0, 7);
+            const dt = latest.commit.author?.date;
+            ghEl.textContent = `${sha} · ${msg.slice(0, 44)}${msg.length > 44 ? "…" : ""}`;
+            ageEl.textContent = dt ? `${timeAgo(dt)} (${new Date(dt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" })} IST)` : "--";
+
+            if (liveVer && msg.includes(`v${liveVer}`)) {
+              chip.textContent = "Synced & Live";
+              chip.className = "chip ok";
+            } else if (liveVer) {
+              chip.textContent = "Deploying / Pending";
+              chip.className = "chip warn";
+            } else {
+              chip.textContent = "GitHub Active";
+              chip.className = "chip";
+            }
+
+            histEl.innerHTML = commits.slice(0, 4).map((c) => {
+              const m = (c.commit.message || "").split("\n")[0];
+              const s = (c.sha || "").slice(0, 7);
+              const t = c.commit.author?.date ? timeAgo(c.commit.author.date) : "";
+              return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--subtle);border:1px solid var(--border);font-size:11.5px;">
+                <span style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m}</span>
+                <span style="font-family:var(--mono);color:var(--dim);flex-shrink:0;">${s} · ${t}</span>
+              </div>`;
+            }).join("");
+          }
+        } catch {
+          ghEl.textContent = "Rate-limited / offline";
+          ageEl.textContent = "--";
+          chip.textContent = liveVer ? `Live v${liveVer}` : "Check GitHub";
+        }
+      }
+
+      loadDeployTracker();
     })();
   </script>
 </body>
