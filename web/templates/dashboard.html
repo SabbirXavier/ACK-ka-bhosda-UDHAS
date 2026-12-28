@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/dashboard.css?v=4.2.9" />
+  <link rel="stylesheet" href="/static/dashboard.css?v=4.3.0" />
+  <script type="text/javascript" src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 </head>
 <body>
@@ -149,6 +150,10 @@
                   <button type="button" class="chip" data-chart-mode="heavy2" id="chipHeavy2">RELIANCE</button>
                 </div>
                 <div class="bar-right-compact">
+                  <div class="exchange-switch" id="chartEngineToggle" role="group" aria-label="Chart engine">
+                    <button type="button" class="seg-btn active" data-engine="lw">Chart</button>
+                    <button type="button" class="seg-btn" data-engine="tv">TV embed</button>
+                  </div>
                   <span class="mono muted-note" id="activeSymbolEcho">NSE:NIFTY</span>
                   <a id="openTvExternalBtn" class="line-btn" href="https://www.tradingview.com/chart/?symbol=NSE%3ANIFTY" target="_blank" rel="noopener" style="text-decoration:none;padding:2px 7px;font-size:11px;">Open TV ↗</a>
                   <div class="tf-strip" id="chartTfPills" aria-label="Timeframe">
@@ -162,6 +167,15 @@
                 </div>
               </div>
               <div class="tv-frame">
+                <div class="ohlc-hud mono" id="ohlcHud">
+                  <span id="hudSym">NIFTY 50</span>
+                  <span>O <b id="hudO">--</b></span>
+                  <span>H <b id="hudH">--</b></span>
+                  <span>L <b id="hudL">--</b></span>
+                  <span>C <b id="hudC">--</b></span>
+                  <span class="hud-vwap">VWAP <b id="hudVwap">--</b></span>
+                  <span class="hud-tag" id="hudTag">Simulated</span>
+                </div>
                 <div id="tradingview_chart"></div>
               </div>
             </div>
@@ -488,6 +502,6 @@
     </div>
   </div>
 
-  <script src="/static/dashboard.js?v=4.2.9"></script>
+  <script src="/static/dashboard.js?v=4.3.0"></script>
 </body>
 </html>

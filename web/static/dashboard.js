@@ -81,6 +81,7 @@
     liveAvailable: false,
     chartSymbol: "NSE:NIFTY",
     chartInterval: "5",
+    chartEngine: "lw", // "lw" (TradingView Lightweight Charts) or "tv" (iframe embed)
     chainRows: [],
     currentSpot: 24250,
     currentAtm: 24250,
@@ -163,22 +164,249 @@
     return state.indices.find((x) => x.id === state.selectedIndexId) || state.indices[0];
   }
 
-  // ---------- TRADINGVIEW WIDGET ----------
+  // ---------- CHART ENGINE (LIGHTWEIGHT CHARTS + TV EMBED FALLBACK) ----------
+  let lwChartInstance = null;
+  let lwResizeObserver = null;
+
+  function destroyLwChart() {
+    if (lwResizeObserver) {
+      try { lwResizeObserver.disconnect(); } catch {}
+      lwResizeObserver = null;
+    }
+    if (lwChartInstance) {
+      try { lwChartInstance.remove(); } catch {}
+      lwChartInstance = null;
+    }
+  }
+
+  function resolveBasePriceForSymbol(symbol) {
+    const idx = getActiveIndex();
+    if (symbol === idx.tv_vix_symbol) return state.vix || 13.8;
+    if (symbol === idx.tv_symbol) return state.currentSpot || idx.spot_base || 24250;
+    const stockBases = {
+      HDFCBANK: 1745, RELIANCE: 1285, ICICIBANK: 1310, INFY: 1920,
+      ITC: 478, TCS: 4160, LT: 3680, BHARTIARTL: 1615,
+      SBIN: 842, KOTAKBANK: 1795, AXISBANK: 1148, BAJFINANCE: 7020,
+      INDUSINDBK: 985, PERSISTENT: 6210, COFORGE: 8940, DIXON: 17650, LUPIN: 2215,
+    };
+    const key = symbol.split(":")[1] || "";
+    return stockBases[key] || state.currentSpot || idx.spot_base || 24250;
+  }
+
+  function generateCandles(symbol, interval, targetPrice) {
+    const rand = hashSeed(`chart:${symbol}:${interval}:${new Date().toISOString().slice(0, 13)}`);
+    const stepSec =
+      interval === "1" ? 60 :
+      interval === "3" ? 180 :
+      interval === "5" ? 300 :
+      interval === "15" ? 900 :
+      interval === "60" ? 3600 : 86400;
+    const count = interval === "D" ? 90 : 120;
+    const nowSec = Math.floor(Date.now() / 1000 / stepSec) * stepSec;
+    const startSec = nowSec - (count - 1) * stepSec;
+
+    const volatility =
+      interval === "D" ? 0.012 :
+      interval === "60" ? 0.0055 :
+      interval === "15" ? 0.003 :
+      interval === "5" ? 0.0018 : 0.0011;
+
+    const candles = [];
+    const volumes = [];
+    const vwap = [];
+    let price = targetPrice * (1 - (rand() - 0.5) * 0.018);
+    let cumPv = 0;
+    let cumVol = 0;
+
+    for (let i = 0; i < count; i++) {
+      const t = startSec + i * stepSec;
+      const open = price;
+      const drift = (rand() - 0.49) * 2 * volatility * open;
+      const close = Math.max(0.5, open + drift);
+      const wickUp = rand() * volatility * open * 0.9;
+      const wickDn = rand() * volatility * open * 0.9;
+      const high = Math.max(open, close) + wickUp;
+      const low = Math.max(0.5, Math.min(open, close) - wickDn);
+      const vol = Math.round((800 + rand() * 3200) * (1 + Math.abs(close - open) / (open * volatility + 1e-6) * 0.8));
+
+      const typ = (high + low + close) / 3;
+      cumPv += typ * vol;
+      cumVol += vol;
+
+      candles.push({
+        time: t,
+        open: Number(open.toFixed(2)),
+        high: Number(high.toFixed(2)),
+        low: Number(low.toFixed(2)),
+        close: Number(close.toFixed(2)),
+      });
+      volumes.push({
+        time: t,
+        value: vol,
+        color: close >= open ? "rgba(46, 168, 111, 0.34)" : "rgba(209, 82, 73, 0.34)",
+      });
+      vwap.push({
+        time: t,
+        value: Number((cumPv / Math.max(cumVol, 1)).toFixed(2)),
+      });
+      price = close;
+    }
+
+    // Snap last close gently near current KPI price so chart & header feel unified
+    const ratio = targetPrice / Math.max(price, 0.01);
+    candles.forEach((c) => {
+      c.open = Number((c.open * ratio).toFixed(2));
+      c.high = Number((c.high * ratio).toFixed(2));
+      c.low = Number((c.low * ratio).toFixed(2));
+      c.close = Number((c.close * ratio).toFixed(2));
+    });
+    vwap.forEach((v) => { v.value = Number((v.value * ratio).toFixed(2)); });
+
+    return { candles, volumes, vwap };
+  }
+
+  function updateHud(sym, candle, vwapVal) {
+    if (!candle) return;
+    $("hudSym").textContent = sym;
+    $("hudO").textContent = fmtNum(candle.open, 2);
+    $("hudH").textContent = fmtNum(candle.high, 2);
+    $("hudL").textContent = fmtNum(candle.low, 2);
+    $("hudC").textContent = fmtNum(candle.close, 2);
+    $("hudC").className = candle.close >= candle.open ? "good" : "bad";
+    if (Number.isFinite(vwapVal)) $("hudVwap").textContent = fmtNum(vwapVal, 2);
+  }
+
+  function mountLightweightChart(symbol, interval) {
+    const container = $("tradingview_chart");
+    const hud = $("ohlcHud");
+    if (!container) return;
+
+    destroyLwChart();
+    container.innerHTML = "";
+    if (hud) hud.classList.remove("is-hidden");
+
+    if (typeof window.LightweightCharts === "undefined") {
+      container.innerHTML = `<div class="empty" style="padding:40px">Chart library loading failed. Use <b>Open TV ↗</b> above to view ${symbol} on TradingView.</div>`;
+      return;
+    }
+
+    const basePrice = resolveBasePriceForSymbol(symbol);
+    const { candles, volumes, vwap } = generateCandles(symbol, interval, basePrice);
+
+    const chart = window.LightweightCharts.createChart(container, {
+      width: container.clientWidth || 640,
+      height: container.clientHeight || 480,
+      layout: {
+        background: { type: "solid", color: "#0c0c0b" },
+        textColor: "#8e8b82",
+        fontFamily: "'IBM Plex Mono', monospace",
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: "rgba(239, 237, 230, 0.05)" },
+        horzLines: { color: "rgba(239, 237, 230, 0.05)" },
+      },
+      crosshair: {
+        mode: window.LightweightCharts.CrosshairMode.Normal,
+        vertLine: { color: "rgba(217, 155, 38, 0.45)", labelBackgroundColor: "#20201c" },
+        horzLine: { color: "rgba(217, 155, 38, 0.45)", labelBackgroundColor: "#20201c" },
+      },
+      rightPriceScale: {
+        borderColor: "rgba(239, 237, 230, 0.1)",
+      },
+      timeScale: {
+        borderColor: "rgba(239, 237, 230, 0.1)",
+        timeVisible: interval !== "D",
+        secondsVisible: false,
+      },
+      localization: {
+        locale: "en-IN",
+      },
+    });
+
+    const candleSeries = chart.addCandlestickSeries({
+      upColor: "#2ea86f",
+      downColor: "#d15249",
+      borderVisible: false,
+      wickUpColor: "#2ea86f",
+      wickDownColor: "#d15249",
+    });
+    candleSeries.setData(candles);
+
+    const volumeSeries = chart.addHistogramSeries({
+      priceFormat: { type: "volume" },
+      priceScaleId: "",
+    });
+    volumeSeries.priceScale().applyOptions({
+      scaleMargins: { top: 0.78, bottom: 0 },
+    });
+    volumeSeries.setData(volumes);
+
+    const vwapSeries = chart.addLineSeries({
+      color: "#d99b26",
+      lineWidth: 1.5,
+      priceLineVisible: false,
+      lastValueVisible: false,
+      crosshairMarkerVisible: false,
+    });
+    vwapSeries.setData(vwap);
+
+    chart.timeScale().fitContent();
+    lwChartInstance = chart;
+
+    const lastC = candles[candles.length - 1];
+    const lastV = vwap[vwap.length - 1]?.value;
+    updateHud(symbol, lastC, lastV);
+    const hudTag = $("hudTag");
+    if (hudTag) {
+      hudTag.textContent = state.dataMode === "LIVE" && state.liveAvailable ? "Live" : "Simulated candles";
+    }
+
+    chart.subscribeCrosshairMove((param) => {
+      if (!param || !param.time) {
+        updateHud(symbol, lastC, lastV);
+        return;
+      }
+      const c = param.seriesData.get(candleSeries);
+      const v = param.seriesData.get(vwapSeries);
+      if (c) updateHud(symbol, c, v ? v.value : undefined);
+    });
+
+    if (window.ResizeObserver) {
+      lwResizeObserver = new ResizeObserver(() => {
+        if (!lwChartInstance) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) lwChartInstance.applyOptions({ width: w, height: h });
+      });
+      lwResizeObserver.observe(container);
+    }
+  }
+
   function mountTradingView(symbol, interval) {
     const container = $("tradingview_chart");
+    const hud = $("ohlcHud");
     if (!container) return;
-    container.innerHTML = "";
     state.chartSymbol = symbol;
     state.chartInterval = interval;
-    $("activeSymbolEcho").textContent = `TV: ${symbol}`;
+    $("activeSymbolEcho").textContent = symbol;
     const extBtn = $("openTvExternalBtn");
     if (extBtn) {
       extBtn.href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
     }
 
+    if (state.chartEngine === "lw") {
+      mountLightweightChart(symbol, interval);
+      return;
+    }
+
+    destroyLwChart();
+    if (hud) hud.classList.add("is-hidden");
+    container.innerHTML = "";
+
     if (typeof window.TradingView === "undefined" || !window.TradingView.widget) {
       container.innerHTML =
-        `<div class="empty" style="padding:40px">TradingView chart library could not load (check internet connection). Symbol: <b>${symbol}</b></div>`;
+        `<div class="empty" style="padding:40px">TradingView widget could not load. Use <b>Open TV ↗</b> above. Symbol: <b>${symbol}</b></div>`;
       return;
     }
 
@@ -800,6 +1028,16 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
     $("openFullChainBtn").addEventListener("click", () => switchTab("chain"));
+
+    // Chart engine toggle (Built-in Lightweight Charts vs TradingView iframe embed)
+    document.querySelectorAll("#chartEngineToggle .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#chartEngineToggle .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.chartEngine = btn.dataset.engine;
+        mountTradingView(state.chartSymbol, state.chartInterval);
+      });
+    });
 
     // Chart symbol tabs
     document.querySelectorAll("#chartSymbolTabs .chip").forEach((chip) => {

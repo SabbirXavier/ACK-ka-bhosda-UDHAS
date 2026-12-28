@@ -485,11 +485,41 @@ html, body {
 }
 
 .tv-frame {
+  position: relative;
   width: 100%;
   height: 560px;
   background: #0c0c0b;
 }
 #tradingview_chart { width: 100%; height: 100%; }
+
+.ohlc-hud {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 76px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--ink-2);
+  pointer-events: none;
+  background: rgba(12, 12, 11, 0.72);
+  padding: 3px 8px;
+  width: fit-content;
+  max-width: calc(100% - 88px);
+}
+.ohlc-hud b { color: var(--ink); font-weight: 500; }
+.ohlc-hud .hud-vwap b { color: var(--accent-bright); }
+.ohlc-hud .hud-tag {
+  font-size: 9.5px;
+  color: var(--accent-bright);
+  border: 1px solid rgba(217, 155, 38, 0.4);
+  padding: 0 5px;
+  line-height: 15px;
+}
+.ohlc-hud.is-hidden { display: none; }
 
 .inspector {
   display: flex;
