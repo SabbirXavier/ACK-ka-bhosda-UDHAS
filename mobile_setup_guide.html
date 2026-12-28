@@ -308,10 +308,18 @@
 
       <div class="copy-box">
         <div class="copy-top">
+          <span>Live Website URL (tap to copy)</span>
+          <button type="button" class="copy-btn" data-copy="liveUrl">Copy</button>
+        </div>
+        <pre class="copy-text" id="liveUrl">https://ack-ka-bhosda-udhas.makeitawesom3.workers.dev/</pre>
+      </div>
+
+      <div class="copy-box">
+        <div class="copy-top">
           <span>GitHub Repository Link (tap to copy)</span>
           <button type="button" class="copy-btn" data-copy="repoUrl">Copy</button>
         </div>
-        <pre class="copy-text" id="repoUrl">https://github.com/SabbirXavier/ACK-ka-bhosda-UDHAS.git</pre>
+        <pre class="copy-text" id="repoUrl">https://github.com/SabbirXavier/ACK-ka-bhosda-UDHAS</pre>
       </div>
 
       <div class="kv">
@@ -390,6 +398,34 @@ Important rules:
    so VERSION.json and the footer version badge stay updated.
 4. Always write a clear commit message starting with the version (e.g. "v4.2.3: ...").
 5. Never commit any API keys, tokens, or .env files to GitHub.</pre>
+      </div>
+    </section>
+
+    <!-- KOTAK API & SECURITY -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Where to Add Your Kotak Neo API (Important)</h2>
+        <span class="pill">ENCRYPTED ONLY</span>
+      </div>
+      <p>To protect you from <strong>API leaks and financial fraud</strong>, I did <strong>not</strong> ask for your Kotak Neo API keys and did <strong>not</strong> add any keys to GitHub.</p>
+      <div class="steps" style="margin-top:10px;">
+        <div class="step">
+          <div class="step-n">1</div>
+          <div>
+            <strong>Accept the Cloudflare invite on your Oxiredox email</strong>
+            <span>I have invited your Oxiredox email to the Cloudflare account where this live site is hosted.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <div>
+            <strong>Add your Kotak API keys inside Cloudflare (never GitHub)</strong>
+            <span>Open <strong>Workers &amp; Pages → ack-ka-bhosda-udhas → Settings → Variables and Secrets</strong> and save your keys as <strong>encrypted Secrets</strong>.</span>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Why?</strong> GitHub repositories (especially public ones) are constantly scanned by bots. Storing broker API keys inside the hosting service keeps them encrypted, private, and safe from unauthorized access.
       </div>
     </section>
 
