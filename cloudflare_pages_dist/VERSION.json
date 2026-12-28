@@ -1,7 +1,7 @@
 {
-  "version": "4.2.1",
-  "updated_at": "2026-12-28T22:15:55+05:30",
-  "note": "Fix _headers UTF-8 BOM so Cloudflare Workers deploy succeeds",
+  "version": "4.2.2",
+  "updated_at": "2026-12-28T22:18:41+05:30",
+  "note": "Rewrite guide.html as visual mobile handoff briefing with diagram",
   "history": [
     {
       "version": "4.0.0",
@@ -22,6 +22,11 @@
       "version": "4.2.1",
       "date": "2026-12-28",
       "note": "Fix _headers UTF-8 BOM so Cloudflare Workers deploy succeeds"
+    },
+    {
+      "version": "4.2.2",
+      "date": "2026-12-28",
+      "note": "Rewrite guide.html as visual mobile handoff briefing with diagram"
     }
   ]
 }

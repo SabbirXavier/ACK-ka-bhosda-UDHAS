@@ -3,24 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Market Brain — Mobile Developer &amp; Cloudflare Setup Guide</title>
+  <title>Market Brain — Setup Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #0c0c0b;
-      --surface: #121210;
-      --surface-2: #181815;
-      --line: rgba(239, 237, 230, 0.09);
-      --line-strong: rgba(239, 237, 230, 0.2);
+      --surface: #131311;
+      --surface-2: #1a1a16;
+      --line: rgba(239, 237, 230, 0.1);
+      --line-strong: rgba(239, 237, 230, 0.22);
       --ink: #efede6;
-      --ink-2: #a5a196;
+      --ink-2: #a8a499;
       --ink-3: #6e6b62;
       --accent: #d99b26;
       --accent-bright: #e9b24c;
       --bull: #2ea86f;
-      --bear: #d15249;
       --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -36,115 +35,131 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
+    .mono { font-family: var(--mono); }
 
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-    .wrap {
-      max-width: 820px;
+    .page {
+      max-width: 720px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 24px 16px 56px;
     }
 
     header {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--line);
-      padding-bottom: 16px;
-      margin-bottom: 20px;
     }
-    .kicker {
+    .eyebrow {
       font-family: var(--mono);
       font-size: 11px;
       color: var(--accent-bright);
-      letter-spacing: 0.04em;
       margin-bottom: 6px;
     }
     h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 600;
       letter-spacing: -0.02em;
     }
-    .lead {
+    .subtitle {
       margin: 6px 0 0;
       color: var(--ink-2);
       font-size: 13.5px;
     }
 
-    .notice {
-      border: 1px solid rgba(217, 155, 38, 0.35);
-      background: rgba(217, 155, 38, 0.08);
-      padding: 12px 14px;
-      margin-bottom: 20px;
-      font-size: 12.5px;
-      color: #e6d7b5;
+    /* Visual Flow Diagram */
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 16px 12px;
+      margin-bottom: 16px;
     }
-    .notice strong { color: var(--accent-bright); }
+    .flow-node {
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .flow-node.highlight {
+      border-color: var(--accent);
+      background: rgba(217, 155, 38, 0.08);
+    }
+    .flow-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent-bright);
+      margin-bottom: 4px;
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .flow-desc {
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-top: 3px;
+    }
+    .flow-arrow {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+    }
+    @media (max-width: 600px) {
+      .flow {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .flow-arrow {
+        transform: rotate(90deg);
+        line-height: 1;
+      }
+    }
 
-    section {
+    .card {
       background: var(--surface);
       border: 1px solid var(--line);
       padding: 16px;
       margin-bottom: 14px;
     }
-    .sec-head {
+    .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     h2 {
       margin: 0;
       font-size: 15px;
       font-weight: 600;
     }
-    .step-num {
+    .pill {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--accent-bright);
       border: 1px solid rgba(217, 155, 38, 0.35);
-      padding: 1px 6px;
-      flex-shrink: 0;
+      padding: 2px 7px;
+      white-space: nowrap;
     }
-    p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; }
+    p {
+      margin: 0 0 10px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+    }
     p:last-child { margin-bottom: 0; }
 
-    .field-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 600px) {
-      .field-grid { grid-template-columns: 1fr; }
-    }
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 11.5px;
-      color: var(--ink-2);
-    }
-    input[type="text"], input[type="url"], input[type="password"] {
-      width: 100%;
-      background: var(--bg);
+    /* Copy Box */
+    .copy-box {
       border: 1px solid var(--line-strong);
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 12.5px;
-      padding: 9px 10px;
-    }
-    input:focus {
-      outline: 1px solid var(--accent);
-      border-color: var(--accent);
-    }
-
-    /* One-tap copy boxes */
-    .copy-block {
+      background: var(--bg);
       margin-top: 10px;
-      border: 1px solid var(--line-strong);
-      background: var(--bg);
     }
-    .copy-bar {
+    .copy-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -164,12 +179,8 @@
       cursor: pointer;
     }
     .copy-btn:hover { border-color: var(--accent); color: var(--accent-bright); }
-    .copy-btn.copied {
-      border-color: var(--bull);
-      color: var(--bull);
-      background: rgba(46, 168, 111, 0.12);
-    }
-    .copy-content {
+    .copy-btn.copied { border-color: var(--bull); color: var(--bull); }
+    .copy-text {
       margin: 0;
       padding: 11px 12px;
       font-family: var(--mono);
@@ -180,248 +191,244 @@
       word-break: break-all;
       cursor: pointer;
     }
-    .copy-content:active { background: var(--surface-2); }
 
+    /* Key-value rows */
     .kv {
-      margin: 0;
       border: 1px solid var(--line);
       background: var(--bg);
+      margin-top: 8px;
     }
-    .kv > div {
+    .kv-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--line);
       font-size: 12.5px;
     }
-    .kv > div:last-child { border-bottom: none; }
-    .kv dt { color: var(--ink-2); }
-    .kv dd { margin: 0; font-family: var(--mono); color: var(--ink); text-align: right; }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-key { color: var(--ink-2); }
+    .kv-val { font-family: var(--mono); color: var(--ink); text-align: right; word-break: break-all; }
 
-    .checklist {
-      margin: 8px 0 0;
-      padding-left: 18px;
-      color: var(--ink-2);
-      font-size: 13px;
+    /* Steps */
+    .steps {
+      display: grid;
+      gap: 10px;
+      margin-top: 6px;
     }
-    .checklist li { margin-bottom: 6px; }
-
-    .link-btn {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 7px 12px;
-      background: var(--accent);
-      color: #11100c;
-      text-decoration: none;
+    .step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .step-n {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 11.5px;
       font-weight: 600;
-      font-size: 12.5px;
+      color: var(--accent-bright);
+      border: 1px solid rgba(217, 155, 38, 0.4);
     }
+    .step strong { display: block; font-size: 13px; margin-bottom: 2px; color: var(--ink); }
+    .step span { font-size: 12.5px; color: var(--ink-2); }
+
+    .note {
+      border-left: 2px solid var(--accent);
+      background: rgba(217, 155, 38, 0.06);
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #e4d5b1;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--accent-bright);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+    .back-link:hover { text-decoration: underline; }
 
     footer {
-      text-align: center;
-      color: var(--ink-3);
-      font-size: 11.5px;
       margin-top: 24px;
+      text-align: center;
       font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="page">
     <header>
-      <div class="kicker">MARKET BRAIN DESK · MOBILE HANDOFF GUIDE</div>
-      <h1>Mobile AI-Agent &amp; Cloudflare Pages Setup</h1>
-      <p class="lead">Built for developing and previewing Market Brain purely from a mobile phone — no PC, laptop, or localhost required. Tap any box or click <strong>Copy</strong> to copy values.</p>
+      <div class="eyebrow">MARKET BRAIN · SETUP OVERVIEW</div>
+      <h1>How Your Live Dashboard Is Set Up</h1>
+      <p class="subtitle">A quick visual guide explaining what has been arranged for you so you can edit and update the site directly from your mobile phone — no PC or laptop needed.</p>
+      <a class="back-link" href="./index.html">← Back to Live Dashboard</a>
     </header>
 
-    <div class="notice">
-      <strong>Security reminder:</strong> For safety, no live GitHub token is hardcoded inside this HTML file (never commit a real <code>github_pat_...</code> token to a repo or public file — GitHub automatically revokes leaked tokens). Paste your token in the field below for instant copy-ready commands, or share the token separately over a private message and <strong>rotate/revoke it</strong> once finished.
+    <!-- VISUAL ARRANGEMENT DIAGRAM -->
+    <div class="flow" aria-label="Deployment workflow diagram">
+      <div class="flow-node">
+        <div class="flow-tag">1. YOU (MOBILE)</div>
+        <div class="flow-title">AI Coding Agent</div>
+        <div class="flow-desc">Give it the repo link + your WhatsApp token</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node highlight">
+        <div class="flow-tag">2. STORAGE</div>
+        <div class="flow-title">GitHub Repo</div>
+        <div class="flow-desc">All code lives on the <code>main</code> branch</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-tag">3. LIVE SITE</div>
+        <div class="flow-title">Cloudflare</div>
+        <div class="flow-desc">Auto-deploys every push in ~1–2 minutes</div>
+      </div>
     </div>
 
-    <!-- STEP 1: INTERACTIVE CREDENTIALS FILLER -->
-    <section>
-      <div class="sec-head">
-        <h2>Fill Project Details (Auto-updates all boxes below)</h2>
-        <span class="step-num">STEP 1</span>
+    <!-- IMPORTANT DETAILS -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Your Project Details</h2>
+        <span class="pill">READY TO USE</span>
       </div>
-      <div class="field-grid">
-        <label>GitHub Username
-          <input id="ghUser" type="text" placeholder="your-github-username" value="" />
-        </label>
-        <label>Repository Name
-          <input id="ghRepo" type="text" placeholder="market-brain-desk" value="market-brain-desk" />
-        </label>
-        <label>GitHub PAT Token (paste privately)
-          <input id="ghToken" type="password" placeholder="PASTE_YOUR_GITHUB_PAT_HERE" value="" />
-        </label>
-        <label>Cloudflare Pages Live URL
-          <input id="cfUrl" type="url" placeholder="https://market-brain-desk.pages.dev" value="https://market-brain-desk.pages.dev" />
-        </label>
-      </div>
-      <label style="flex-direction:row;align-items:center;gap:8px;cursor:pointer;">
-        <input id="showTokenToggle" type="checkbox" style="width:auto;" />
-        <span>Show token text</span>
-      </label>
+      <p>Everything is already connected. You do <strong>not</strong> need to upload any ZIP files or touch Cloudflare manually.</p>
 
-      <div class="copy-block">
-        <div class="copy-bar">
-          <span>GitHub Repository URL</span>
-          <button type="button" class="copy-btn" data-target="boxRepoUrl">Copy</button>
+      <div class="copy-box">
+        <div class="copy-top">
+          <span>GitHub Repository Link (tap to copy)</span>
+          <button type="button" class="copy-btn" data-copy="repoUrl">Copy</button>
         </div>
-        <pre class="copy-content" id="boxRepoUrl"></pre>
+        <pre class="copy-text" id="repoUrl">https://github.com/SabbirXavier/ACK-ka-bhosda-UDHAS.git</pre>
       </div>
 
-      <div class="copy-block">
-        <div class="copy-bar">
-          <span>Git Clone Command (with Token)</span>
-          <button type="button" class="copy-btn" data-target="boxCloneCmd">Copy</button>
+      <div class="kv">
+        <div class="kv-row">
+          <span class="kv-key">Branch to push to</span>
+          <span class="kv-val">main</span>
         </div>
-        <pre class="copy-content" id="boxCloneCmd"></pre>
-      </div>
-
-      <div class="copy-block">
-        <div class="copy-bar">
-          <span>Live Cloudflare Pages Link</span>
-          <button type="button" class="copy-btn" data-target="boxCfUrl">Copy</button>
+        <div class="kv-row">
+          <span class="kv-key">GitHub access token</span>
+          <span class="kv-val">Sent personally on WhatsApp (keep private)</span>
         </div>
-        <pre class="copy-content" id="boxCfUrl"></pre>
+        <div class="kv-row">
+          <span class="kv-key">Hosting</span>
+          <span class="kv-val">Cloudflare Workers (auto-deploy on push)</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Version tracking</span>
+          <span class="kv-val">VERSION.json + footer badge</span>
+        </div>
       </div>
     </section>
 
-    <!-- STEP 2: CLOUDFLARE PAGES SETTINGS -->
-    <section>
-      <div class="sec-head">
-        <h2>Connect GitHub → Cloudflare Pages (Free Plan)</h2>
-        <span class="step-num">STEP 2</span>
+    <!-- 3 SIMPLE STEPS -->
+    <section class="card">
+      <div class="card-head">
+        <h2>How to Make Changes from Mobile</h2>
+        <span class="pill">3 STEPS</span>
       </div>
-      <p>Once connected, every push to <code>main</code> automatically updates the live mobile URL in ~20 seconds — no localhost needed.</p>
-      <ol class="checklist">
-        <li>Open <strong>Cloudflare Dashboard → Workers &amp; Pages → Create → Pages → Connect to Git</strong>.</li>
-        <li>Select your GitHub repository (<code><span id="repoInline">your-github-username/market-brain-desk</span></code>).</li>
-        <li>Use these exact build settings:</li>
-      </ol>
-
-      <dl class="kv" style="margin-top:10px;">
-        <div><dt>Production branch</dt><dd>main</dd></div>
-        <div><dt>Framework preset</dt><dd>None</dd></div>
-        <div><dt>Build command</dt><dd>(leave empty)</dd></div>
-        <div><dt>Build output directory (static repo)</dt><dd>/</dd></div>
-        <div><dt>Build output directory (full repo)</dt><dd>cloudflare_pages_dist</dd></div>
-      </dl>
-
-      <a class="link-btn" id="openCfBtn" href="https://market-brain-desk.pages.dev" target="_blank" rel="noopener">Open Cloudflare Pages URL →</a>
-    </section>
-
-    <!-- STEP 3: WHERE TO FIND / EDIT FILES -->
-    <section>
-      <div class="sec-head">
-        <h2>Project Map (Where Everything Lives)</h2>
-        <span class="step-num">STEP 3</span>
-      </div>
-      <dl class="kv">
-        <div><dt>Static entry page (Cloudflare)</dt><dd>cloudflare_pages_dist/index.html</dd></div>
-        <div><dt>Static CSS (warm carbon desk)</dt><dd>cloudflare_pages_dist/static/dashboard.css</dd></div>
-        <div><dt>Static JS (charts, Greeks, drag/drop)</dt><dd>cloudflare_pages_dist/static/dashboard.js</dd></div>
-        <div><dt>Python FastAPI source (local PC)</dt><dd>web/server.py · main.py</dd></div>
-        <div><dt>Kotak Neo live runner (local PC)</dt><dd>live_data_runner.py · .env.example</dd></div>
-        <div><dt>Analytics engines (NIFTY logic)</dt><dd>intelligence/*.py</dd></div>
-        <div><dt>Cloudflare Workers config</dt><dd>wrangler.jsonc (serves cloudflare_pages_dist/)</dd></div>
-      </dl>
-      <p style="margin-top:10px;">
-        <strong>Data honesty note:</strong> The Cloudflare static site shows <strong>real TradingView charts</strong> (NSE: NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY; BSE: SENSEX, BANKEX; India VIX &amp; heavyweights), <strong>real Black-Scholes Greeks</strong>, and <strong>real Indian F&amp;O charges</strong>. Option chain OI/LTP preview uses <strong>simulated browser data</strong> until a live backend with Kotak Neo API keys runs on a PC or server.
-      </p>
-    </section>
-
-    <!-- STEP 4: AI AGENT HANDOFF PROMPT -->
-    <section>
-      <div class="sec-head">
-        <h2>Copy-Paste Prompt for Mobile AI Agent</h2>
-        <span class="step-num">STEP 4</span>
-      </div>
-      <p>Send this prompt to your AI coding agent on mobile so it immediately understands the project, aesthetic, and deployment flow:</p>
-
-      <div class="copy-block">
-        <div class="copy-bar">
-          <span>AI Agent Context Prompt</span>
-          <button type="button" class="copy-btn" data-target="boxAgentPrompt">Copy</button>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n">1</div>
+          <div>
+            <strong>Open any AI coding agent on your phone</strong>
+            <span>Tell it what change you want (design, calculators, new features, text, etc.).</span>
+          </div>
         </div>
-        <pre class="copy-content" id="boxAgentPrompt"></pre>
-      </div>
-    </section>
-
-    <!-- STEP 5: QUICK GIT COMMANDS -->
-    <section>
-      <div class="sec-head">
-        <h2>Push Updates from Mobile (Git / Codespaces / Termux)</h2>
-        <span class="step-num">STEP 5</span>
-      </div>
-      <div class="copy-block">
-        <div class="copy-bar">
-          <span>Stage, Commit &amp; Push</span>
-          <button type="button" class="copy-btn" data-target="boxPushCmd">Copy</button>
+        <div class="step">
+          <div class="step-n">2</div>
+          <div>
+            <strong>Give it the repo link + your WhatsApp token</strong>
+            <span>Paste the ready-made message below so the agent knows where to edit, how to bump the version, and where to push.</span>
+          </div>
         </div>
-        <pre class="copy-content" id="boxPushCmd">git add .
-git commit -m "Update Market Brain dashboard"
-git push origin main</pre>
+        <div class="step">
+          <div class="step-n">3</div>
+          <div>
+            <strong>Wait ~1–2 minutes &amp; check the footer version</strong>
+            <span>Cloudflare deploys automatically after every push. Refresh the live site and check the version badge at the bottom (e.g. <code>v4.2.2</code>) to confirm your update is live.</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <footer>MARKET BRAIN · MOBILE HANDOFF GUIDE · ZERO SECRETS STORED IN FILE</footer>
+    <!-- READY-MADE PROMPT -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Ready-Made Message for Your AI Agent</h2>
+        <span class="pill">COPY &amp; PASTE</span>
+      </div>
+      <p>Copy this box, fill in the token you received on WhatsApp, and send it to your AI agent:</p>
+      <div class="copy-box">
+        <div class="copy-top">
+          <span>Prompt for AI Agent (tap to copy)</span>
+          <button type="button" class="copy-btn" data-copy="agentPrompt">Copy</button>
+        </div>
+        <pre class="copy-text" id="agentPrompt">Project: Market Brain (Indian Index Options Desk — NSE &amp; BSE)
+GitHub Repo: https://github.com/SabbirXavier/ACK-ka-bhosda-UDHAS.git
+Branch: main
+GitHub Token: [PASTE TOKEN FROM WHATSAPP HERE]
+
+Important rules:
+1. I am working from mobile only. Every push to "main" auto-deploys to Cloudflare.
+2. Live frontend files are inside: cloudflare_pages_dist/ (index.html, static/dashboard.css, static/dashboard.js).
+3. Before every commit and push, run:
+   python scripts/bump_version.py patch "Short summary of change"
+   so VERSION.json and the footer version badge stay updated.
+4. Always write a clear commit message starting with the version (e.g. "v4.2.3: ...").
+5. Never commit any API keys, tokens, or .env files to GitHub.</pre>
+      </div>
+    </section>
+
+    <!-- GOOD TO KNOW -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Good to Know</h2>
+        <span class="pill">DATA &amp; SAFETY</span>
+      </div>
+      <div class="kv">
+        <div class="kv-row">
+          <span class="kv-key">TradingView Charts</span>
+          <span class="kv-val">Live / real symbols (NSE &amp; BSE)</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Greeks &amp; F&amp;O Charges</span>
+          <span class="kv-val">Real Black-Scholes &amp; Indian tax formulas</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Option Chain &amp; Trap Detector</span>
+          <span class="kv-val">Simulator preview (until broker backend added)</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Drag, Collapse, Expand, Resize</span>
+          <span class="kv-val">Saved automatically on your device</span>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Security note:</strong> Keep your GitHub token and any future broker API keys private. Never ask an AI agent to paste keys or <code>.env</code> files into this public repository.
+      </div>
+    </section>
+
+    <footer>MARKET BRAIN · VISUAL HANDOFF GUIDE · NO TOKENS STORED IN THIS FILE</footer>
   </div>
 
   <script>
     (() => {
-      const $ = (id) => document.getElementById(id);
-
-      function updateAll() {
-        const user = ($("ghUser").value || "").trim() || "<YOUR_GITHUB_USERNAME>";
-        const repo = ($("ghRepo").value || "").trim() || "market-brain-desk";
-        const tokenRaw = ($("ghToken").value || "").trim();
-        const token = tokenRaw || "<PASTE_YOUR_GITHUB_PAT_HERE>";
-        const cf = ($("cfUrl").value || "").trim() || "https://market-brain-desk.pages.dev";
-
-        const repoUrl = `https://github.com/${user}/${repo}.git`;
-        const cloneCmd = `git clone https://${token}@github.com/${user}/${repo}.git\ncd ${repo}`;
-
-        $("boxRepoUrl").textContent = repoUrl;
-        $("boxCloneCmd").textContent = cloneCmd;
-        $("boxCfUrl").textContent = cf;
-        $("repoInline").textContent = `${user}/${repo}`;
-        $("openCfBtn").href = cf;
-
-        $("boxAgentPrompt").textContent =
-`You are helping me continue developing "Market Brain" — an Indian index options trading desk for NSE (NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY) and BSE (SENSEX, BANKEX).
-
-Repository: ${repoUrl}
-Live Cloudflare Pages preview: ${cf}
-Workflow: I am working from a MOBILE phone (no PC / no localhost). Every change pushed to the "main" branch auto-deploys to Cloudflare Pages.
-
-Key files to edit for UI/features:
-- cloudflare_pages_dist/index.html (or web/templates/dashboard.html)
-- cloudflare_pages_dist/static/dashboard.css (or web/static/dashboard.css)
-- cloudflare_pages_dist/static/dashboard.js (or web/static/dashboard.js)
-
-Design rules (KEEP THIS NON-AI STYLE):
-- Warm carbon-stone & signal amber aesthetic (#0c0c0b bg, #121210 surface, #efede6 ivory ink, #d99b26 amber accent, #2ea86f bull, #d15249 bear).
-- Typography: IBM Plex Sans + IBM Plex Mono (tabular-nums). No purple/blue AI gradients, no neon glows, no pill soup.
-- Keep every panel draggable, collapsible (−/+), expandable full-window (⤢), and resizable with localStorage persistence.
-- Never hardcode broker API keys or GitHub tokens in committed files. Keep the "Simulator preview" banner honest when no Kotak Neo backend is connected.`;
-      }
-
-      // Fix missing button closing tag typo check safely
-      document.querySelectorAll(".copy-btn").forEach((btn) => {
-        btn.addEventListener("click", () => copyTarget(btn.dataset.target, btn));
-      });
-      document.querySelectorAll(".copy-content").forEach((pre) => {
-        pre.addEventListener("click", () => {
-          const btn = document.querySelector(`.copy-btn[data-target="${pre.id}"]`);
-          copyTarget(pre.id, btn);
-        });
-      });
-
-      function copyTarget(id, btn) {
-        const el = $(id);
+      function copyById(id, btn) {
+        const el = document.getElementById(id);
         if (!el) return;
         const text = el.textContent;
         const done = () => {
@@ -435,13 +442,12 @@ Design rules (KEEP THIS NON-AI STYLE):
           }, 1500);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+          navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
         } else {
-          fallbackCopy(text, done);
+          fallback(text, done);
         }
       }
-
-      function fallbackCopy(text, cb) {
+      function fallback(text, cb) {
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
@@ -452,16 +458,15 @@ Design rules (KEEP THIS NON-AI STYLE):
         document.body.removeChild(ta);
         cb();
       }
-
-      $("showTokenToggle").addEventListener("change", (e) => {
-        $("ghToken").type = e.target.checked ? "text" : "password";
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => copyById(btn.dataset.copy, btn));
       });
-
-      ["ghUser", "ghRepo", "ghToken", "cfUrl"].forEach((id) => {
-        $(id).addEventListener("input", updateAll);
+      document.querySelectorAll(".copy-text").forEach((pre) => {
+        pre.addEventListener("click", () => {
+          const btn = document.querySelector(`.copy-btn[data-copy="${pre.id}"]`);
+          copyById(pre.id, btn);
+        });
       });
-
-      updateAll();
     })();
   </script>
 </body>
