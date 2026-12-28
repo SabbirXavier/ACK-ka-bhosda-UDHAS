@@ -1,0 +1,22 @@
+{
+  "version": "4.2.0",
+  "updated_at": "2026-12-28T22:05:00+05:30",
+  "note": "Added continuous version tracking, live footer badge, and mobile handoff guide link.",
+  "history": [
+    {
+      "version": "4.0.0",
+      "date": "2026-12-28",
+      "note": "Rebuilt UI as warm carbon-stone & signal amber institutional desk with NSE/BSE toggle and TradingView charts."
+    },
+    {
+      "version": "4.1.0",
+      "date": "2026-12-28",
+      "note": "Made every analysis box draggable, collapsible, expandable (full window), and resizable with localStorage persistence."
+    },
+    {
+      "version": "4.2.0",
+      "date": "2026-12-28",
+      "note": "Added continuous version tracking (VERSION.json), bumper script, live version badge, and mobile handoff guide link."
+    }
+  ]
+}

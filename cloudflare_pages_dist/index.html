@@ -1,0 +1,493 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Brain — Indian Index Options Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./static/dashboard.css?v=4.2.0" />
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+</head>
+<body>
+  <div class="desk-shell">
+    <!-- SLIM LEFT INSTRUMENT RAIL -->
+    <aside class="rail" aria-label="Workspace navigation">
+      <div class="rail-mark" title="Market Brain Desk">M</div>
+
+      <nav class="rail-nav">
+        <button type="button" class="ws-tab rail-btn active" data-tab="terminal" title="Live terminal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+            <path d="M3 17l5-5 4 4 9-9" />
+            <path d="M16 7h5v5" />
+          </svg>
+          <span>Desk</span>
+        </button>
+
+        <button type="button" class="ws-tab rail-btn" data-tab="chain" title="Option chain & Greeks">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+            <path d="M3 6h18M3 12h18M3 18h18M12 3v18" />
+          </svg>
+          <span>Chain</span>
+        </button>
+
+        <button type="button" class="ws-tab rail-btn" data-tab="planner" title="Trade ticket & charges">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+            <rect x="4" y="3" width="16" height="18" />
+            <path d="M8 8h8M8 12h5M8 16h3" />
+          </svg>
+          <span>Ticket</span>
+        </button>
+
+        <button type="button" class="ws-tab rail-btn" data-tab="replay" title="Session replay & feed health">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 8v4l3 2" />
+          </svg>
+          <span>Replay</span>
+        </button>
+      </nav>
+
+      <div class="rail-foot">
+        <span class="rail-stamp" title="Read-only paper desk">RO</span>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="desk-main">
+      <!-- TOP INSTRUMENT BAR -->
+      <header class="instrument-bar">
+        <div class="bar-left">
+          <div class="wordmark">Market Brain</div>
+          <span class="bar-divider" aria-hidden="true"></span>
+          <div class="exchange-switch" id="exchangeToggle" role="group" aria-label="Exchange filter">
+            <button type="button" class="seg-btn active" data-exchange="ALL">All</button>
+            <button type="button" class="seg-btn" data-exchange="NSE">NSE</button>
+            <button type="button" class="seg-btn" data-exchange="BSE">BSE</button>
+          </div>
+          <div class="index-tabs" id="indexSelector" role="tablist" aria-label="Index selector"></div>
+        </div>
+
+        <div class="bar-right">
+          <button type="button" id="dataModeToggle" class="mode-btn sim" title="Switch between live broker feed and simulator preview">
+            <span class="status-sq"></span>
+            <span id="dataModeLabel">Simulator</span>
+          </button>
+          <span class="bar-divider" aria-hidden="true"></span>
+          <div class="session-readout">
+            <span id="marketStateBadge" class="sess-tag closed">Closed</span>
+            <span id="istClock" class="mono">--:--:-- IST</span>
+          </div>
+          <span class="desk-tag">Paper only</span>
+          <button type="button" id="resetLayoutBtn" class="line-btn" title="Restore default panel order and expanded states">Reset layout</button>
+        </div>
+      </header>
+
+      <!-- DATA SOURCE NOTICE LINE -->
+      <div id="sourceBanner" class="notice-strip">
+        <span><strong>Simulator preview.</strong> Live Kotak Neo credentials are not configured, so the chain and trap metrics use Black-Scholes simulated data. TradingView chart loads market symbols directly.</span>
+        <button type="button" id="tryLiveBtn" class="line-btn">Check feed</button>
+      </div>
+
+      <!-- CONTINUOUS TICKER RIBBON (NO COOKIE-CUTTER BOX GRID) -->
+      <section class="ticker-ribbon" aria-label="Active index telemetry">
+        <div class="tick primary">
+          <div class="tick-label"><span id="kpiIndexLabel">NIFTY 50</span> <span class="keycap" id="kpiExchangeTag">NSE</span></div>
+          <div class="tick-value mono" id="kpiSpot">--</div>
+          <div class="tick-sub mono" id="kpiSpotChg">--</div>
+        </div>
+        <div class="tick">
+          <div class="tick-label">Futures basis</div>
+          <div class="tick-value mono" id="kpiBasis">--</div>
+          <div class="tick-sub mono" id="kpiBasisNote">Syn fwd --</div>
+        </div>
+        <div class="tick">
+          <div class="tick-label">India VIX</div>
+          <div class="tick-value mono" id="kpiVix">--</div>
+          <div class="tick-sub" id="kpiIvRank">--</div>
+        </div>
+        <div class="tick">
+          <div class="tick-label">ATM straddle</div>
+          <div class="tick-value mono" id="kpiStraddle">--</div>
+          <div class="tick-sub mono" id="kpiStraddleMeta">--</div>
+        </div>
+        <div class="tick">
+          <div class="tick-label">Put / call ratio</div>
+          <div class="tick-value mono" id="kpiPcr">--</div>
+          <div class="tick-sub" id="kpiPcrNote">--</div>
+        </div>
+        <div class="tick">
+          <div class="tick-label">Max pain &amp; walls</div>
+          <div class="tick-value mono" id="kpiMaxPain">--</div>
+          <div class="tick-sub mono" id="kpiWalls">S -- / R --</div>
+        </div>
+        <div class="tick">
+          <div class="tick-label">Contract spec</div>
+          <div class="tick-value mono" id="kpiLotSize">Lot --</div>
+          <div class="tick-sub" id="kpiExpiryInfo">--</div>
+        </div>
+        <div class="tick regime-cell" id="kpiRegimeCard">
+          <div class="tick-label">Gate 4 regime</div>
+          <div class="tick-value regime-val" id="kpiRegimeLabel">--</div>
+          <div class="tick-sub" id="kpiRegimeSub">--</div>
+        </div>
+      </section>
+
+      <!-- VIEWPORT CONTENT -->
+      <main class="viewport">
+        <!-- TAB 1: LIVE DESK -->
+        <section class="tab-pane active" id="tab-terminal">
+          <div class="desk-split">
+            <!-- CHART COLUMN -->
+            <div class="surface chart-surface">
+              <div class="surface-bar">
+                <div class="chart-tabs" id="chartSymbolTabs">
+                  <button type="button" class="chip active" data-chart-mode="index">Spot</button>
+                  <button type="button" class="chip" data-chart-mode="vix">India VIX</button>
+                  <button type="button" class="chip" data-chart-mode="heavy1" id="chipHeavy1">HDFCBANK</button>
+                  <button type="button" class="chip" data-chart-mode="heavy2" id="chipHeavy2">RELIANCE</button>
+                </div>
+                <div class="bar-right-compact">
+                  <span class="mono muted-note" id="activeSymbolEcho">NSE:NIFTY</span>
+                  <div class="tf-strip" id="chartTfPills" aria-label="Timeframe">
+                    <button type="button" class="tf-btn" data-tf="1">1m</button>
+                    <button type="button" class="tf-btn" data-tf="3">3m</button>
+                    <button type="button" class="tf-btn active" data-tf="5">5m</button>
+                    <button type="button" class="tf-btn" data-tf="15">15m</button>
+                    <button type="button" class="tf-btn" data-tf="60">1H</button>
+                    <button type="button" class="tf-btn" data-tf="D">D</button>
+                  </div>
+                </div>
+              </div>
+              <div class="tv-frame">
+                <div id="tradingview_chart"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT INSPECTOR COLUMN -->
+            <div class="inspector">
+              <!-- Trap Detector -->
+              <section class="surface">
+                <div class="surface-head">
+                  <h2>Trap detector</h2>
+                  <span class="state-chip neutral" id="intelAlignBadge">--</span>
+                </div>
+
+                <div class="verdict-block" id="decisionBox">
+                  <div class="verdict-top">
+                    <strong id="decisionAction">Reading structure</strong>
+                    <span class="mono muted-note" id="decisionScore">0.00</span>
+                  </div>
+                  <p id="decisionReason">Checking 5-strike option breadth and spot-premium alignment.</p>
+                </div>
+
+                <div class="tf-ledger">
+                  <div class="tf-item" id="mtfCard5m">
+                    <div class="tf-item-head"><span>5m anchor</span><span class="mono">50%</span></div>
+                    <div class="tf-item-state" id="mtf5mState">--</div>
+                    <div class="tf-item-delta mono" id="mtf5mMeta">--</div>
+                  </div>
+                  <div class="tf-item" id="mtfCard3m">
+                    <div class="tf-item-head"><span>3m confirm</span><span class="mono">30%</span></div>
+                    <div class="tf-item-state" id="mtf3mState">--</div>
+                    <div class="tf-item-delta mono" id="mtf3mMeta">--</div>
+                  </div>
+                  <div class="tf-item" id="mtfCard1m">
+                    <div class="tf-item-head"><span>1m impulse</span><span class="mono">20%</span></div>
+                    <div class="tf-item-state" id="mtf1mState">--</div>
+                    <div class="tf-item-delta mono" id="mtf1mMeta">--</div>
+                  </div>
+                </div>
+
+                <dl class="kv-list">
+                  <div><dt>5-strike breadth</dt><dd class="mono" id="miniBreadth">--</dd></div>
+                  <div><dt>Spot vs option sync</dt><dd class="mono" id="miniDivergence">--</dd></div>
+                  <div><dt>3m / 5m OI context</dt><dd class="mono" id="miniOiContext">--</dd></div>
+                  <div><dt>Theta decay / lot-day</dt><dd class="mono" id="miniDecayRisk">--</dd></div>
+                </dl>
+              </section>
+
+              <!-- Heavyweights -->
+              <section class="surface">
+                <div class="surface-head">
+                  <h2>Index constituents</h2>
+                  <span class="mono muted-note" id="advDecLabel">A/D --</span>
+                </div>
+                <div class="ratio-bar"><div id="breadthFill" style="width: 50%"></div></div>
+                <div class="hw-list" id="heavyweightsGrid"></div>
+              </section>
+
+              <!-- Discipline Checklist -->
+              <section class="surface">
+                <div class="surface-head">
+                  <h2>Pre-entry checklist</h2>
+                  <span class="mono muted-note" id="checkCount">0/5</span>
+                </div>
+                <div class="check-list" id="preTradeChecklist">
+                  <label><input type="checkbox" /><span>5m and 3m aligned with no divergence</span></label>
+                  <label><input type="checkbox" /><span>ATM straddle not decaying sideways</span></label>
+                  <label><input type="checkbox" /><span>Liquid strike with tight bid-ask spread</span></label>
+                  <label><input type="checkbox" /><span>Option SL and spot invalidation set</span></label>
+                  <label><input type="checkbox" /><span>Within daily max loss limit</span></label>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- ATM ± 3 LEDGER -->
+          <section class="surface mt-space">
+            <div class="surface-head">
+              <div>
+                <h2>ATM ± 3 option ladder</h2>
+                <p>Click any CE or PE price to load that contract into the Ticket calculator</p>
+              </div>
+              <button type="button" class="line-btn" id="openFullChainBtn">Open full chain</button>
+            </div>
+            <div class="table-scroll">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th colspan="4" class="grp-ce">Calls (CE)</th>
+                    <th class="grp-strike">Strike</th>
+                    <th colspan="4" class="grp-pe">Puts (PE)</th>
+                  </tr>
+                  <tr class="sub-head">
+                    <th>OI chg</th><th>OI (L)</th><th>IV / Δ</th><th>LTP</th>
+                    <th>Price</th>
+                    <th>LTP</th><th>IV / Δ</th><th>OI (L)</th><th>OI chg</th>
+                  </tr>
+                </thead>
+                <tbody id="quickChainBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- TAB 2: FULL OPTION CHAIN -->
+        <section class="tab-pane" id="tab-chain">
+          <div class="surface">
+            <div class="surface-head wrap">
+              <div>
+                <h2>Option chain &amp; Black-Scholes Greeks</h2>
+                <p id="chainSubtitle">ATM ± 8 strikes. Click any LTP to open the Ticket calculator with exact charges.</p>
+              </div>
+              <div class="toolbar">
+                <label class="field-inline">DTE
+                  <input type="number" id="chainDteInput" min="0.2" max="45" step="0.5" value="3" />
+                </label>
+                <label class="field-inline">IV %
+                  <input type="number" id="chainIvInput" min="5" max="80" step="0.5" value="13.5" />
+                </label>
+                <label class="field-inline">Strike
+                  <input type="number" id="chainStrikeFilter" placeholder="All" />
+                </label>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="ledger-table full">
+                <thead>
+                  <tr>
+                    <th colspan="6" class="grp-ce">Call options (CE)</th>
+                    <th class="grp-strike">Strike</th>
+                    <th colspan="6" class="grp-pe">Put options (PE)</th>
+                  </tr>
+                  <tr class="sub-head">
+                    <th>Vol</th><th>OI (L)</th><th>OI chg</th><th>Θ / ν</th><th>Δ</th><th>LTP / B-A</th>
+                    <th>Price</th>
+                    <th>LTP / B-A</th><th>Δ</th><th>Θ / ν</th><th>OI chg</th><th>OI (L)</th><th>Vol</th>
+                  </tr>
+                </thead>
+                <tbody id="fullChainBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: TICKET, GREEKS & JOURNAL -->
+        <section class="tab-pane" id="tab-planner">
+          <div class="ticket-layout">
+            <section class="surface ticket-slip">
+              <div class="surface-head">
+                <div>
+                  <h2>Order ticket &amp; charge ledger</h2>
+                  <p>Round-trip Indian F&amp;O brokerage, STT, exchange txn, GST, stamp duty and SEBI fees</p>
+                </div>
+                <span class="keycap" id="plannerSpecBadge">NSE · Lot 65</span>
+              </div>
+
+              <div class="ticket-fields">
+                <label>Side
+                  <select id="calcSide">
+                    <option value="BUY">Buy</option>
+                    <option value="SELL">Sell</option>
+                  </select>
+                </label>
+                <label>Type
+                  <select id="calcType">
+                    <option value="CE">Call (CE)</option>
+                    <option value="PE">Put (PE)</option>
+                  </select>
+                </label>
+                <label>Strike
+                  <input type="number" id="calcStrike" value="24250" step="50" />
+                </label>
+                <label>Lots
+                  <input type="number" id="calcLots" value="1" min="1" max="100" />
+                </label>
+                <label>Entry (₹)
+                  <input type="number" id="calcEntry" value="145" step="0.5" min="0.05" />
+                </label>
+                <label>Stop-loss (₹)
+                  <input type="number" id="calcSl" value="120" step="0.5" min="0.05" />
+                </label>
+                <label>Target (₹)
+                  <input type="number" id="calcTarget" value="195" step="0.5" min="0.05" />
+                </label>
+                <label>DTE (days)
+                  <input type="number" id="calcDte" value="3" step="0.5" min="0.2" max="45" />
+                </label>
+              </div>
+
+              <div class="outcome-strip">
+                <div><span>Quantity</span><strong class="mono" id="resQty">--</strong></div>
+                <div><span>Capital</span><strong class="mono" id="resCapital">--</strong></div>
+                <div><span>Max loss (net)</span><strong class="mono bad" id="resMaxLoss">--</strong></div>
+                <div><span>Target profit (net)</span><strong class="mono good" id="resTargetProfit">--</strong></div>
+                <div><span>Risk : reward</span><strong class="mono" id="resRr">--</strong></div>
+                <div><span>Breakeven move</span><strong class="mono" id="resBreakeven">--</strong></div>
+              </div>
+
+              <div class="slip-receipt">
+                <div class="receipt-title">Statutory charges estimate at target</div>
+                <dl class="kv-list mono">
+                  <div><dt>Brokerage (buy + sell)</dt><dd id="chgBrok">--</dd></div>
+                  <div><dt>STT (0.1% sell premium)</dt><dd id="chgStt">--</dd></div>
+                  <div><dt>Exchange transaction</dt><dd id="chgEx">--</dd></div>
+                  <div><dt>GST (18%)</dt><dd id="chgGst">--</dd></div>
+                  <div><dt>Stamp duty and SEBI</dt><dd id="chgStamp">--</dd></div>
+                  <div class="receipt-total"><dt>Total charges</dt><dd id="chgTotal">--</dd></div>
+                </dl>
+              </div>
+
+              <div class="ticket-actions">
+                <button type="button" class="accent-btn" id="logPaperTradeBtn">Log paper trade</button>
+                <span class="muted-note">Stored locally in this browser. No broker orders sent.</span>
+              </div>
+            </section>
+
+            <div class="inspector">
+              <section class="surface">
+                <div class="surface-head">
+                  <h2>Greeks &amp; decay</h2>
+                  <span class="mono muted-note" id="greeksStrikeEcho">--</span>
+                </div>
+                <div class="greeks-ledger">
+                  <div><span>Delta (Δ)</span><strong class="mono" id="gDelta">--</strong><small>Pts per 1pt spot</small></div>
+                  <div><span>Gamma (Γ)</span><strong class="mono" id="gGamma">--</strong><small>Delta slope</small></div>
+                  <div><span>Theta (Θ)</span><strong class="mono bad" id="gTheta">--</strong><small>₹ per day</small></div>
+                  <div><span>Vega (ν)</span><strong class="mono" id="gVega">--</strong><small>₹ per 1% IV</small></div>
+                </div>
+                <p class="muted-note mt-sm" id="decayHint">--</p>
+              </section>
+
+              <section class="surface">
+                <div class="surface-head">
+                  <h2>Paper journal</h2>
+                  <button type="button" class="line-btn danger" id="clearJournalBtn">Clear</button>
+                </div>
+                <div class="table-scroll">
+                  <table class="ledger-table compact">
+                    <thead>
+                      <tr><th>Time</th><th>Contract</th><th>Side</th><th>Entry</th><th>SL / Tgt</th><th>Net tgt</th></tr>
+                    </thead>
+                    <tbody id="journalBody">
+                      <tr><td colspan="6" class="empty">No paper trades logged yet.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: REPLAY & HEALTH -->
+        <section class="tab-pane" id="tab-replay">
+          <section class="surface">
+            <div class="surface-head wrap">
+              <div>
+                <h2>Session time-replay</h2>
+                <p>Scrub saved SQLite snapshots between 09:15 and 15:30 IST to audit traps and OI shifts</p>
+              </div>
+              <div class="toolbar">
+                <select id="replayDateSelect" class="field-box"></select>
+                <input id="replayTimeInput" type="time" value="11:25" class="field-box" />
+                <button type="button" class="accent-btn" id="replayLoadBtn">Load moment</button>
+              </div>
+            </div>
+
+            <div class="scrubber">
+              <div class="scrubber-top">
+                <span>IST minute</span>
+                <strong class="mono" id="replayReadout">11:25 IST</strong>
+              </div>
+              <input id="replaySlider" type="range" min="555" max="930" step="1" value="685" />
+              <div class="scrubber-scale mono">
+                <span>09:15</span><span>10:30</span><span>12:00</span><span>13:30</span><span>15:30</span>
+              </div>
+            </div>
+
+            <div id="replayResultBox" class="replay-output">
+              Choose a saved session date and click Load moment. Recording requires running <code>live_data_runner.py</code> during NSE hours.
+            </div>
+          </section>
+
+          <div class="two-col mt-space">
+            <section class="surface">
+              <div class="surface-head">
+                <h2>Feed &amp; system health</h2>
+                <button type="button" class="line-btn" id="refreshHealthBtn">Refresh</button>
+              </div>
+              <dl class="kv-list mono">
+                <div><dt>API status</dt><dd id="hlApi">--</dd></div>
+                <div><dt>Trading mode</dt><dd id="hlMode">--</dd></div>
+                <div><dt>Live execution</dt><dd id="hlExec">--</dd></div>
+                <div><dt>SQLite database</dt><dd id="hlDb">--</dd></div>
+                <div><dt>Broker feed</dt><dd id="hlFeed">--</dd></div>
+                <div><dt>Market session</dt><dd id="hlSession">--</dd></div>
+              </dl>
+            </section>
+
+            <section class="surface">
+              <div class="surface-head">
+                <h2>Broker positions (read-only)</h2>
+              </div>
+              <div class="table-scroll">
+                <table class="ledger-table compact">
+                  <thead>
+                    <tr><th>Symbol</th><th>Type</th><th>Strike</th><th>Buy</th><th>Sell</th></tr>
+                  </thead>
+                  <tbody id="positionsBody">
+                    <tr><td colspan="5" class="empty">Offline. Connect Kotak Neo via live_data_runner.py to inspect open positions.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="desk-foot">
+        <span>Market Brain · Read-only Indian index options desk · <a href="./guide.html" style="color:var(--accent-bright);text-decoration:none;">Mobile setup guide</a></span>
+        <span class="mono">
+          <span class="keycap" id="appVersionBadge" title="Deployed build version">v4.2.0</span>
+          · TradingView charts · Official broker APIs only
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="./static/dashboard.js?v=4.2.0"></script>
+</body>
+</html>
+

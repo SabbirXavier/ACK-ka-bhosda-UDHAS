@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Market Brain — Live Firebase Dashboard</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #101726;
+      --line: #23304a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    input, button {
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #0b1220;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    input { flex: 1; min-width: 140px; }
+    button { cursor: pointer; font-weight: 600; background: #0284c7; border-color: #0284c7; }
+    button.ghost { background: #0b1220; border-color: var(--line); }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+    }
+    .pill.live { color: var(--good); border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); }
+    .pill.err { color: var(--bad); border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+    .guide {
+      border-left: 4px solid var(--accent);
+      background: rgba(56,189,248,0.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .ladder-head, .ladder-row {
+      display: grid;
+      grid-template-columns: 1fr 68px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ladder-head { font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+    .ladder-row { border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .spot-pill {
+      text-align: center;
+      padding: 8px;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(14,165,233,0.16);
+      border-top: 1px solid rgba(56,189,248,0.45);
+      border-bottom: 1px solid rgba(56,189,248,0.45);
+    }
+    .bar { width: 100%; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-top: 3px; }
+    .bar > i { display: block; height: 100%; }
+    .pos { color: var(--good); }
+    .neg { color: var(--bad); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .moments { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .moment-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #0b1220;
+      color: var(--text);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .moment-chip.active { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+    ul { margin: 6px 0 0 18px; padding: 0; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="between" style="margin-bottom:8px;">
+        <strong>Market Brain · Live Firebase View</strong>
+        <span id="streamStatus" class="pill err">DISCONNECTED</span>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="dateInput" type="date" value="2026-12-28" />
+        <input id="emailInput" type="email" placeholder="Firebase Auth Email" />
+        <input id="passInput" type="password" placeholder="Password" />
+      </div>
+      <div class="row">
+        <button id="connectBtn" type="button">Sign In &amp; Watch Live</button>
+        <button id="stopBtn" class="ghost" type="button">Pause</button>
+        <span id="lastSync" class="muted">Waiting for server push...</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="between" style="margin-bottom:6px;">
+        <strong id="momentTitle">Moment: --</strong>
+        <span id="expiryTag" class="muted">Expiry: --</span>
+      </div>
+      <div id="momentChips" class="moments"></div>
+    </div>
+
+    <div class="card guide">
+      <div class="between">
+        <strong id="guideVerdict">Decision Guide: Waiting for data...</strong>
+        <span id="guideBadge" class="pill">READ-ONLY</span>
+      </div>
+      <ul id="guideLogic">
+        <li>Price Sync: --</li>
+        <li>OI Buildup: --</li>
+        <li>Action: --</li>
+      </ul>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="ladder-head">
+        <span>CALL OI (L/Cr · % Δ)</span>
+        <span style="text-align:center;">STRIKE</span>
+        <span style="text-align:right;">PUT OI (L/Cr · % Δ)</span>
+      </div>
+      <div id="ladderRows"><div class="muted" style="padding:14px;text-align:center;">Connect to stream live OI changes.</div></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://market-brain-70a42-default-rtdb.firebaseio.com";
+    // Replace with your Firebase Web API Key from Project Settings -> General
+    const FIREBASE_API_KEY = "YOUR_FIREBASE_WEB_API_KEY";
+
+    let eventSource = null;
+    let idToken = "";
+    let momentsMap = {};
+    let activeKey = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(text, ok) {
+      const el = $("streamStatus");
+      el.textContent = text;
+      el.className = `pill ${ok ? "live" : "err"}`;
+    }
+
+    async function signInEmailPassword(email, password) {
+      if (!email || !password) return "";
+      const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, returnSecureToken: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || "Auth failed");
+      return data.idToken;
+    }
+
+    function renderChips() {
+      const keys = Object.keys(momentsMap).sort();
+      const box = $("momentChips");
+      if (!keys.length) {
+        box.innerHTML = '<span class="muted">No moments pushed yet for this date.</span>';
+        return;
+      }
+      if (!activeKey || !momentsMap[activeKey]) activeKey = keys[keys.length - 1];
+      box.innerHTML = keys.map((k) => {
+        const label = k.replace("_", ":");
+        const cls = k === activeKey ? "moment-chip active" : "moment-chip";
+        return `<button type="button" class="${cls}" data-k="${k}">${label}</button>`;
+      }).join("");
+      box.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeKey = btn.dataset.k;
+          renderChips();
+          renderMoment(momentsMap[activeKey]);
+        });
+      });
+    }
+
+    function renderSide(side, rightAlign) {
+      const c = side || {};
+      const pct = Number(c.oi_chg_pct);
+      const hasPct = Number.isFinite(pct);
+      const cls = !hasPct ? "" : (pct >= 0 ? "pos" : "neg");
+      const pctStr = hasPct ? `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%` : "--";
+      const w = hasPct ? Math.min(100, Math.round(Math.abs(pct) * 2)) : 0;
+      const color = pct >= 0 ? "rgba(34,197,94,0.55)" : "rgba(239,68,68,0.55)";
+      return `
+        <div style="text-align:${rightAlign ? "right" : "left"};">
+          <div><strong>${c.oi_display || "--"}</strong> <span class="${cls}" style="font-weight:700;">${pctStr}</span></div>
+          <div class="bar"><i style="width:${w}%;background:${color};margin-left:${rightAlign ? "auto" : "0"};"></i></div>
+          <div class="muted">${c.tag || ""}</div>
+        </div>
+      `;
+    }
+
+    function renderMoment(m) {
+      if (!m) return;
+      $("momentTitle").textContent = `Moment: ${m.matched_ist_label || m.moment || "--"}`;
+      $("expiryTag").textContent = `Expiry: ${m.selected_expiry || "--"}`;
+
+      const ladder = m.oi_guide_ladder || {};
+      const ms = m.moment_summary || {};
+      $("guideVerdict").textContent = `Decision Guide: ${ladder.verdict || ms.hinglish_headline || "--"}`;
+      $("guideBadge").textContent = `${ms.badge || "LIVE"} · ${ms.sync_status || "SYNC"}`;
+
+      const logic = Array.isArray(ladder.logic) && ladder.logic.length
+        ? ladder.logic
+        : [
+            `Badge: ${ms.badge || "--"} (${ms.sync_status || "--"})`,
+            `Spot: ${ladder.spot ?? "--"} · ATM: ${ladder.atm ?? "--"}`,
+          ];
+      $("guideLogic").innerHTML = logic.map((x) => `<li>${x}</li>`).join("");
+
+      const rows = Array.isArray(ladder.rows) ? ladder.rows : [];
+      const rowsEl = $("ladderRows");
+      if (!rows.length) {
+        rowsEl.innerHTML = '<div class="muted" style="padding:14px;text-align:center;">Compact summary synced (no ATM ± 3 rows in payload).</div>';
+        return;
+      }
+
+      const spot = Number(ladder.spot);
+      let spotDone = false;
+      const html = [];
+      for (const r of rows) {
+        if (!spotDone && Number.isFinite(spot) && Number(r.strike) >= spot) {
+          html.push(`<div class="spot-pill">Spot price ${spot.toFixed(2)}</div>`);
+          spotDone = true;
+        }
+        html.push(`
+          <div class="ladder-row">
+            ${renderSide(r.CE, false)}
+            <div style="text-align:center;font-weight:700;">${r.strike}${r.is_atm ? " *" : ""}</div>
+            ${renderSide(r.PE, true)}
+          </div>
+        `);
+      }
+      if (!spotDone && Number.isFinite(spot)) {
+        html.push(`<div class="spot-pill">Spot price ${spot.toFixed(2)}</div>`);
+      }
+      rowsEl.innerHTML = html.join("");
+    }
+
+    function applyPatch(path, data) {
+      if (path === "/" || path === "") {
+        momentsMap = (data && typeof data === "object") ? data : {};
+      } else {
+        const parts = path.split("/").filter(Boolean);
+        if (parts.length === 1) {
+          const key = parts[0];
+          if (data === null) delete momentsMap[key];
+          else momentsMap[key] = data;
+          activeKey = key;
+        }
+      }
+      $("lastSync").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+      renderChips();
+      renderMoment(momentsMap[activeKey]);
+    }
+
+    function startStream() {
+      if (eventSource) eventSource.close();
+      const dateVal = $("dateInput").value || "2026-12-28";
+      const base = `${DB_URL}/market_brain/sessions/${encodeURIComponent(dateVal)}/moments.json`;
+      const streamUrl = idToken ? `${base}?auth=${encodeURIComponent(idToken)}` : base;
+
+      eventSource = new EventSource(streamUrl);
+      setStatus("LIVE STREAM", true);
+
+      eventSource.addEventListener("put", (e) => {
+        const payload = JSON.parse(e.data);
+        applyPatch(payload.path, payload.data);
+      });
+      eventSource.addEventListener("patch", (e) => {
+        const payload = JSON.parse(e.data);
+        const baseObj = momentsMap[payload.path.replace(/^\/|\/$/g, "")] || {};
+        applyPatch(payload.path, Object.assign(baseObj, payload.data || {}));
+      });
+      eventSource.onerror = () => {
+        setStatus("AUTH / RULE BLOCKED", false);
+      };
+    }
+
+    $("connectBtn").addEventListener("click", async () => {
+      try {
+        setStatus("SIGNING IN...", false);
+        const email = $("emailInput").value.trim();
+        const pass = $("passInput").value;
+        if (email && pass) {
+          idToken = await signInEmailPassword(email, pass);
+        }
+        momentsMap = {};
+        activeKey = "";
+        startStream();
+      } catch (err) {
+        setStatus("AUTH ERROR", false);
+        $("lastSync").textContent = err.message;
+      }
+    });
+
+    $("stopBtn").addEventListener("click", () => {
+      if (eventSource) eventSource.close();
+      eventSource = null;
+      setStatus("PAUSED", false);
+    });
+  </script>
+</body>
+</html>

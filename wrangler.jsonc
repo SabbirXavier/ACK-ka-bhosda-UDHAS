@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ack-ka-bhosda-udhas",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./cloudflare_pages_dist"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}
