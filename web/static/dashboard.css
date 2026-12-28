@@ -521,6 +521,27 @@ html, body {
 }
 .ohlc-hud.is-hidden { display: none; }
 
+.chart-disclaimer {
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.chart-disclaimer strong { color: var(--ink); font-weight: 500; }
+.chart-disclaimer code {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--accent-bright);
+}
+.chart-disclaimer a {
+  color: var(--accent-bright);
+  text-decoration: none;
+  font-weight: 500;
+}
+.chart-disclaimer a:hover { text-decoration: underline; }
+
 .inspector {
   display: flex;
   flex-direction: column;

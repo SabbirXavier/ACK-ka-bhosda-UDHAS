@@ -391,9 +391,10 @@
     state.chartInterval = interval;
     $("activeSymbolEcho").textContent = symbol;
     const extBtn = $("openTvExternalBtn");
-    if (extBtn) {
-      extBtn.href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
-    }
+    const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
+    if (extBtn) extBtn.href = tvUrl;
+    const discLink = $("disclaimerTvLink");
+    if (discLink) discLink.href = tvUrl;
 
     if (state.chartEngine === "lw") {
       mountLightweightChart(symbol, interval);
