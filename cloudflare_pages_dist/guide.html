@@ -272,6 +272,27 @@
       font-weight: 600;
       color: var(--muted);
     }
+    .copy-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copy-open {
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 7px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .copy-open:hover {
+      background: #dbeafe;
+      border-color: var(--accent);
+    }
     .copy-btn {
       border: 1px solid var(--border-strong);
       background: var(--card);
@@ -472,7 +493,10 @@
       <div class="copy-box">
         <div class="copy-head">
           <span>Live Website URL (tap box to copy)</span>
-          <button type="button" class="copy-btn" data-copy="liveUrl">Copy</button>
+          <div class="copy-actions">
+            <a class="copy-open" href="https://ack-ka-bhosda-udhas.makeitawesom3.workers.dev/" target="_blank" rel="noopener">Open ↗</a>
+            <button type="button" class="copy-btn" data-copy="liveUrl">Copy</button>
+          </div>
         </div>
         <pre class="copy-body" id="liveUrl">https://ack-ka-bhosda-udhas.makeitawesom3.workers.dev/</pre>
       </div>
@@ -480,7 +504,10 @@
       <div class="copy-box">
         <div class="copy-head">
           <span>GitHub Repository URL (tap box to copy)</span>
-          <button type="button" class="copy-btn" data-copy="repoUrl">Copy</button>
+          <div class="copy-actions">
+            <a class="copy-open" href="https://github.com/SabbirXavier/ACK-ka-bhosda-UDHAS" target="_blank" rel="noopener">Open ↗</a>
+            <button type="button" class="copy-btn" data-copy="repoUrl">Copy</button>
+          </div>
         </div>
         <pre class="copy-body" id="repoUrl">https://github.com/SabbirXavier/ACK-ka-bhosda-UDHAS</pre>
       </div>
